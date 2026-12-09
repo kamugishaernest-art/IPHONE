@@ -1,0 +1,11 @@
+MONEY ENTRY v13 – iPhone home-screen app
+
+1. Open your public GitHub repository that hosts the iPhone app (the GitHub Pages one).
+2. Add file -> Upload files. Drag in everything from this zip:
+   index.html, manifest.webmanifest, sw.js and the icons folder. Click Commit changes.
+3. Wait 1-2 minutes for GitHub Pages to update.
+4. On each iPhone: close the Money Entry app fully (swipe it away), then open it again.
+   If the old look still shows, close and open it once more.
+   First time on a phone: open the link in Safari -> Share -> Add to Home Screen.
+
+Names, PINs and the Google Sheet stay the same. Entries waiting on the phone are kept.
