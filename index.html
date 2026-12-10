@@ -125,6 +125,19 @@ details.sec>summary{min-height:56px;display:flex;align-items:center;justify-cont
 details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::after{content:"›";font-size:24px;color:var(--mute);transition:transform .15s}
 details.sec[open]>summary::after{transform:rotate(90deg)}details.sec[open]{padding-bottom:16px}
 @media (prefers-reduced-motion:reduce){details.sec>summary::after{transition:none}}
+/* v14: who owes whom, sale use, principles */
+.side{border-radius:16px;padding:12px 14px 4px;margin:14px 0 6px}.side h2{margin:0 0 2px;font-size:19px;display:flex;justify-content:space-between;gap:8px}
+.side.us{background:#e3f4ea;color:#0c5a2d}.side.we{background:#fde7e4;color:#8f1d14}.side p{margin:0 0 8px;font-size:13px}
+@media (prefers-color-scheme:dark){.side.us{background:#163d27;color:#bdf0d1}.side.we{background:#4a1e1a;color:#ffd2cc}}
+.divider{border:0;border-top:3px dashed var(--line);margin:22px 0 4px}
+details.person{background:var(--card);border-radius:14px;margin-bottom:8px;padding:0 14px}details.person>summary{min-height:56px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+details.person>summary::-webkit-details-marker{display:none}details.person>summary .nm{flex:1;font-weight:600}details.person>summary .ct{font-size:13px;color:var(--mute)}details.person>summary b{white-space:nowrap}
+details.person>summary::after{content:"›";font-size:22px;color:var(--mute)}details.person[open]>summary::after{transform:rotate(90deg)}details.person[open]{padding-bottom:6px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--line);margin-right:6px}
+.use{display:grid;grid-template-columns:1fr 48px;gap:0 8px;align-items:end;border-top:1px dashed var(--line);padding-top:2px;margin-top:8px}.use:first-child{border-top:0;margin-top:0}
+.use>div:first-child{grid-column:1/-1}.use .i-del{min-height:48px}
+.pr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}.pr:first-child{border-top:0}
+.pr .d{grid-column:1/-1;font-size:13px;color:var(--mute)}.pr .ok{color:var(--ok);font-weight:700;white-space:nowrap}.pr .no{color:var(--bad);font-weight:700;white-space:nowrap}
 [hidden]{display:none!important}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
@@ -152,7 +165,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <section id="v-home" hidden>
   <div class="quick"><button type="button" data-q="in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7L7 17M7 9v8h8"/></svg>Money in</button><button type="button" class="alt" data-q="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Money out</button><button type="button" class="alt" data-q="petty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/></svg>Petty cash</button></div>
   <p class="lbl2" id="h-lbl">Your entries today</p>
-  <div class="metrics"><div class="metric in"><span id="h-in-l">Money in</span><b id="h-in">0</b></div><div class="metric"><span id="h-out-l">Money out</span><b id="h-out">0</b></div></div>
+  <div class="metrics" id="h-metrics"><div class="metric in"><span id="h-in-l">Money in</span><b id="h-in">0</b></div><div class="metric"><span id="h-out-l">Money out</span><b id="h-out">0</b></div></div>
   <div class="rows">
     <button type="button" id="h-pend-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lbl">Pending</span><span class="cnt" id="h-pend">0</span><span class="go">›</span></button>
     <button type="button" id="nav-fixes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span class="lbl">New entries to check</span><span class="badge" id="fix-badge" hidden></span><span class="go">›</span></button>
@@ -208,6 +221,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <label for="in-kind">Kind</label>
       <select id="in-kind"></select>
       <div id="in-desc-box" hidden><label for="in-desc" id="in-desc-label">Description (what is this money?)</label><input id="in-desc" autocomplete="off"></div>
+      <div id="sale-box">
+        <label id="sale-l">What did this sale use?</label>
+        <div class="chips" id="in-sale" data-none role="group" aria-labelledby="sale-l"><button type="button">Stock</button><button type="button">Outsourced</button><button type="button">Service only</button><button type="button">Mixed</button></div>
+        <p class="hint" id="sale-help"></p>
+        <div class="changebox" id="use-box" hidden>
+          <div id="uses"></div>
+          <button type="button" class="btn add" id="use-add">+ Add stock used</button><p class="warn" id="use-warn"></p>
+        </div>
+        <div class="changebox" id="os-box" hidden>
+          <label for="os-to">Outsourced to</label><input id="os-to" autocomplete="off" placeholder="e.g. the printer who did the job">
+          <label for="os-cost">Their charge (UGX)</label><input id="os-cost" class="amt" inputmode="numeric" autocomplete="off" placeholder="0">
+          <label id="os-pay-l">Their charge is</label>
+          <div class="chips" id="os-pay" role="group" aria-labelledby="os-pay-l"><button type="button">Not paid yet – we owe them</button><button type="button">Paid now – cash</button><button type="button">Paid now – MoMo</button><button type="button">Already in Money out</button></div>
+        </div>
+      </div>
       <div class="kv hint" id="split"></div>
     </div>
 
@@ -225,6 +253,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       </div>
       <div class="changebox" id="owe-box" hidden><p class="due owed" style="margin-top:12px">We owe this money</p><p class="hint" style="margin-top:4px">It goes on the Pending list. Tick it there when you pay, and the payment is recorded then.</p></div>
       <label for="out-line">What for</label><select id="out-line"></select>
+      <div id="out-commit-box" hidden><label for="out-commit">Which one?</label><select id="out-commit"></select><p class="hint" id="commit-hint"></p></div>
       <div class="changebox" id="mat-box" hidden>
         <div id="items">
         <div class="item">
@@ -236,6 +265,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
           <div class="row"><div><label for="m-unit">Unit</label><select id="m-unit" class="i-unit"></select></div><div class="i-price-box" hidden><label for="m-price">Price (UGX)</label><input id="m-price" class="i-price" inputmode="numeric" autocomplete="off" placeholder="0"></div></div>
           <p class="last i-last" hidden></p>
           <div id="m-mach-box" class="i-mach-box" hidden><label for="m-mach">Machine</label><input id="m-mach" class="i-mach" list="mach-list" autocomplete="off" placeholder="e.g. Kyocera 1, bizhub C454"></div>
+          <label for="m-desc" class="i-desc-l">Description of this item</label><input id="m-desc" class="i-desc" autocomplete="off" placeholder="e.g. Double A 80gsm, for the Kawolo flyers">
         </div>
         </div>
         <button type="button" class="btn add" id="m-add">+ Add another item</button>
@@ -263,17 +293,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
     <div data-for="stock" hidden>
       <label>What happened?</label>
-      <div class="chips" id="s-what"><button type="button">Used</button><button type="button">Spoiled / damaged</button><button type="button">Counted</button></div>
+      <div class="chips" id="s-what"><button type="button">Stock in</button><button type="button" data-default>Used</button><button type="button">Spoiled / damaged</button><button type="button">Counted</button></div>
       <p class="hint" id="s-help"></p>
+      <div class="changebox" id="s-in-box" hidden>
+        <p style="margin:10px 0 0"><b>Stock in is recorded with its payment.</b></p>
+        <p class="hint" style="margin-top:4px">It opens Money out → Job materials. Each item you add there goes into stock, with its own description, and the payment is linked to it.</p>
+        <button type="button" class="btn alt" id="s-in-go">Record stock bought</button>
+      </div>
+      <div id="s-form">
+      <div id="s-pick-box"><label for="s-pick">Item from stock</label><select id="s-pick"></select></div>
+      <div id="s-full-box">
       <label for="s-type">Material</label><select id="s-type"></select>
       <div id="s-other-box" hidden><label for="s-other">Describe the material</label><input id="s-other" autocomplete="off"></div>
       <div id="s-col-box" hidden><label for="s-col">Colour</label><select id="s-col"></select></div>
-      <div class="row"><div><label for="s-size">Size</label><select id="s-size"></select></div><div><label for="s-qty" id="s-qty-label">Quantity</label><input id="s-qty" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>
-      <label for="s-unit">Unit</label><select id="s-unit"></select>
+      <div class="row"><div><label for="s-size">Size</label><select id="s-size"></select></div><div><label for="s-unit">Unit</label><select id="s-unit"></select></div></div>
+      </div>
+      <div id="s-qty-box"><label for="s-qty" id="s-qty-label">Quantity</label><input id="s-qty" inputmode="decimal" autocomplete="off" placeholder="0"></div>
       <div id="s-job-box"><label for="s-job">Job no. (optional)</label><input id="s-job" autocomplete="off"></div>
       <div id="s-val-box" hidden><label for="s-val">Value of what was spoiled (UGX)</label><input id="s-val" class="amt" inputmode="numeric" autocomplete="off" placeholder="0"><p class="hint" id="s-val-hint"></p></div>
       <label for="s-det" id="s-det-label">Details (optional)</label><input id="s-det" autocomplete="off">
       <div id="s-mach-box" hidden><label for="s-mach">Machine (optional)</label><input id="s-mach" list="mach-list" autocomplete="off"></div>
+      </div>
     </div>
 
     <div data-for="petty" hidden>
@@ -306,7 +346,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <!-- STOCK LIST (shown with the Stock button) -->
 <section id="stock-view" hidden>
   <h2>In stock</h2>
-  <p class="hint" style="margin-top:-4px">Bought minus used and spoiled. Red means running low.</p>
+  <p class="hint" style="margin-top:-4px">Bought minus used and spoiled. It never goes below zero: red means out of stock or running low.</p>
   <div class="card"><div class="kv" id="stock-list"><span class="hint">Loading…</span></div></div>
   <h2>How long things last</h2>
   <p class="hint" style="margin-top:-4px">Toner, ink, drums and spare parts, per machine, from one purchase to the next.</p>
@@ -324,7 +364,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <div class="metrics" id="t-metrics"></div>
   <p class="msg" id="t-msg" role="status"></p>
   <div id="attn-box" hidden><h2>Needs attention</h2><div class="card"><div class="kv" id="attn"></div></div></div>
-  <details class="sec" open><summary>Summary</summary><div class="kv" id="head"><span>Loading…</span></div></details>
+  <details class="sec" open><summary>Principles check</summary><p class="hint" style="margin:0 0 6px">What the plan assumes, checked against real entries. Anything short stays owed until an entry covers it.</p><div id="princ"><span class="hint">Loading…</span></div></details>
+  <details class="sec"><summary>Summary</summary><div class="kv" id="head"><span>Loading…</span></div></details>
   <details class="sec"><summary>Money in by method</summary><div class="kv" id="methods"></div></details>
   <details class="sec"><summary>Spending by bucket</summary><p class="hint" style="margin:0 0 10px">Against the plan, based on earnings.</p><div class="kv" id="buckets"></div></details>
   <details class="sec"><summary>Biggest costs</summary><div class="kv" id="toplines"></div></details>
@@ -355,7 +396,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 <!-- PENDING (everyone) -->
 <section id="v-owed" hidden>
-  <p class="hint">Credit, balances, deposits, change and money we owe. Tick an item when it is settled and it leaves the list.</p>
+  <p class="hint">Owed to us at the top, what we owe below. Tap a name to see each entry. Settle an entry and it leaves the list.</p>
   <button class="btn ghost" id="owed-refresh" style="margin-top:8px">Refresh</button>
   <p class="msg" id="o-msg" role="status"></p>
   <div id="owed"></div>
@@ -394,7 +435,7 @@ const SERVER_URL="https://script.google.com/macros/s/AKfycbw0l6cwS_UwzRhAb9KEcKp
 /* ---- rules (same as the Money System plan) ---- */
 const S={save:.25,tax:.15,job:.375,voucher:500000,twoDir:5000000};
 const BUCKETS=["Job costs","Business running","Tax","Household","Family support","Personal free money","Savings","Debt clearing"];
-const LINES={"Wages":"Business running","Business rent":"Business running","Electricity (Yaka)":"Business running","NSSF":"Business running","Data and internet":"Business running","Fuel":"Business running","Delivery fees":"Business running","Subcontractor":"Job costs","Water and charges":"Business running","Home rent":"Household","Food and household shopping":"Household","Meals":"Household","School fees pot":"Household","Insurance (UGSE + Jubilee)":"Household","Family support":"Family support","SACCO":"Savings","Cash round":"Savings","Job materials":"Job costs","Subcontractors and casual labour":"Job costs","Tax (tax account or URA)":"Tax","Personal free money":"Personal free money","Reserve top-up":"Savings","Investments":"Savings","Goal fund":"Savings","Loan repayment":"Debt clearing","Petty cash top-up":"Transfer (not spending)","Director salary":"Transfer (not spending)","MoMo sweep to bank":"Transfer (not spending)","Spare parts":"Business running","Technician / repairs":"Business running","Other business cost":"Business running","Other household cost":"Household"};
+const LINES={"Wages":"Business running","Business rent":"Business running","Electricity (Yaka)":"Business running","NSSF":"Business running","Data and internet":"Business running","Fuel":"Business running","Delivery fees":"Business running","Subcontractor":"Job costs","Water and charges":"Business running","Home rent":"Household","Food and household shopping":"Household","Meals":"Household","School fees pot":"Household","Insurance (UGSE + Jubilee)":"Household","Family support":"Family support","SACCO":"Savings","Cash round":"Savings","Job materials":"Job costs","Subcontractors and casual labour":"Job costs","Tax (tax account or URA)":"Tax","Personal free money":"Personal free money","Reserve top-up":"Savings","Investments":"Savings","Goal fund":"Savings","Loan repayment":"Debt clearing","Petty cash top-up":"Transfer (not spending)","Director salary":"Transfer (not spending)","MoMo sweep to bank":"Transfer (not spending)","Spare parts":"Business running","Technician / repairs":"Business running","Other business cost":"Business running","Other household cost":"Household","Staff salary":"Business running","Bank deposit":"Transfer (not spending)"};
 const PETTY=["Meals","Delivery fees","Job materials","Subcontractor","Wages","Water and charges","Data and internet","Food and household shopping","Other business cost","Other household cost"];
 const KINDS_ADMIN=["Client payment","Extra income (not our usual work)","Cash round payout","From reserve","Back from savings","Own transfer","Phone loan","Other"];
 const KINDS_USER=["Client payment","Extra income (not our usual work)","Other"];
@@ -411,14 +452,14 @@ function unitsFor(m){return SQM.includes(m)?["m²"]:CONSUMABLE.includes(m)?["car
 const CONSUMABLE=["Toner","Ink","Drum"],COLOURS=["Black","Cyan","Magenta","Yellow","Other / not sure"];
 /* toner, ink and drum are kept per colour, e.g. "Toner (Cyan)" */
 const I1=x=>x||0,withCol=(m,c)=>CONSUMABLE.includes(m)&&c&&c!=="Other / not sure"?m+" ("+c+")":m;
-const OUT_USER=["Wages","Business rent","Electricity (Yaka)","NSSF","Data and internet","Water and charges","Meals","Cash round","SACCO","Job materials","Spare parts","Technician / repairs","Petty cash top-up","MoMo sweep to bank","Other business cost"];
+const OUT_USER=["Wages","Business rent","Electricity (Yaka)","NSSF","Data and internet","Water and charges","Meals","Cash round","SACCO","Job materials","Spare parts","Technician / repairs","Petty cash top-up","MoMo sweep to bank","Bank deposit","Other business cost"];
 const PERSONAL=["Household","Family support","Personal free money"];
 /* Which account each cost must come from (financial plan). "Both" = the person chooses. */
 const PAID_FROM={"Wages":"Company","Business rent":"Company","Electricity (Yaka)":"Company","NSSF":"Company","Data and internet":"Company","Fuel":"Company","Water and charges":"Both",
   "Home rent":"Personal","Food and household shopping":"Personal","Meals":"Both","School fees pot":"Personal","Insurance (UGSE + Jubilee)":"Personal","Family support":"Personal",
   "SACCO":"Personal","Cash round":"Personal","Job materials":"Company","Subcontractors and casual labour":"Company","Tax (tax account or URA)":"Company","Personal free money":"Personal",
   "Reserve top-up":"Company","Investments":"Personal","Goal fund":"Personal","Loan repayment":"Personal","Petty cash top-up":"Company","Director salary":"Company","MoMo sweep to bank":"Company",
-  "Spare parts":"Company","Technician / repairs":"Company","Other business cost":"Company","Other household cost":"Personal"};
+  "Spare parts":"Company","Technician / repairs":"Company","Other business cost":"Company","Other household cost":"Personal","Staff salary":"Company","Bank deposit":"Company"};
 
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
@@ -498,17 +539,46 @@ function addItem(){
 function itemsToAmount(){const R=itemRows();if(R.length<2)return;const p=R.map(r=>num(r.querySelector(".i-price").value));if(p.every(x=>x>0)){$("amt").value=fmt(p.reduce((a,b)=>a+b,0))}hints()}
 function readItems(){return itemRows().map(r=>{const m=r.querySelector(".i-type").value,sz=r.querySelector(".i-size").value;
   return {material:withCol(m==="Other"?r.querySelector(".i-other").value.trim():m,r.querySelector(".i-col-box").hidden?"":r.querySelector(".i-col").value),base:m,size:sz==="No size"?"":sz,
-    qty:parseFloat(r.querySelector(".i-qty").value)||0,unit:r.querySelector(".i-unit").value,price:num(r.querySelector(".i-price").value),machine:r.querySelector(".i-mach-box").hidden?"":r.querySelector(".i-mach").value.trim()}})}
+    qty:parseFloat(r.querySelector(".i-qty").value)||0,unit:r.querySelector(".i-unit").value,price:num(r.querySelector(".i-price").value),machine:r.querySelector(".i-mach-box").hidden?"":r.querySelector(".i-mach").value.trim(),desc:r.querySelector(".i-desc").value.trim()}})}
 $("m-add").onclick=addItem;
 wireRow(itemRows()[0]);
 matFit("s-type","s-size","s-unit","s-qty");
 function roleLists(admin){const k=$("in-kind").value,l=$("out-line").value,K=admin?KINDS_ADMIN:KINDS_USER,O=admin?Object.keys(LINES):OUT_USER;opts($("in-kind"),K);$("in-kind").value=K.includes(k)?k:K[0];opts($("out-line"),O);$("out-line").value=O.includes(l)?l:"Job materials";hints()}
 const now=new Date();$("month").value=now.getFullYear()+"-"+pad(now.getMonth()+1);
-function chips(id){const c=$(id);const set=(v,first)=>{c.dataset.v=v;[...c.children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===v));if(!first)hints()};[...c.children].forEach(b=>b.onclick=()=>set(b.textContent));set(c.children[0].textContent,true);return()=>c.dataset.v}
-const inHow=chips("in-how"),outHow=chips("out-how"),outFrom=chips("out-from"),inChange=chips("in-change"),sWhat=chips("s-what");
+const chipDefault=c=>c.querySelector("[data-default]")||(c.hasAttribute("data-none")?null:c.children[0]);
+function chips(id){const c=$(id);const set=(v,first)=>{c.dataset.v=v;[...c.children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===v));if(!first)hints()};[...c.children].forEach(b=>b.onclick=()=>set(b.textContent));const d=chipDefault(c);set(d?d.textContent:"",true);return()=>c.dataset.v||""}
+const inHow=chips("in-how"),outHow=chips("out-how"),outFrom=chips("out-from"),inChange=chips("in-change"),sWhat=chips("s-what"),inSale=chips("in-sale"),osPay=chips("os-pay");
+const OS_PAY={"Not paid yet – we owe them":"owe","Paid now – cash":"Cash","Paid now – MoMo":"MoMo","Already in Money out":"recorded"};
+/* ---- a sale: which stock it used (picked from what is really on the shelf) ---- */
+const sKey=i=>[i.material,i.size||"",i.unit||""].join("|");
+const byKey=k=>k?(stockData.items||[]).find(i=>sKey(i)===k):null;
+const qtyTxt=i=>(Math.round(i.qty*100)/100)+" "+(i.unit||"");
+function pickOpts(sel){const cur=sel.value,L=(stockData.items||[]).filter(i=>i.qty>0);
+  sel.innerHTML=L.length?'<option value="">Choose…</option>'+L.map(i=>'<option value="'+esc(sKey(i))+'">'+esc(i.material+(i.size?" "+i.size:"")+" — "+qtyTxt(i)+" in stock")+'</option>').join(""):'<option value="">Nothing in stock – record stock in first</option>';
+  if(L.some(i=>sKey(i)===cur))sel.value=cur}
+function addUse(){const d=document.createElement("div");d.className="use";
+  d.innerHTML='<div><label>Item from stock</label><select class="u-item" aria-label="Item from stock"></select></div><div><label>Quantity</label><input class="u-qty" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Quantity used"></div><button type="button" class="i-del" aria-label="Remove this item">✕</button>';
+  $("uses").appendChild(d);pickOpts(d.querySelector(".u-item"));
+  d.querySelector(".i-del").onclick=()=>{d.remove();if(!$("uses").children.length)addUse();hints()};d.querySelector(".u-item").onchange=hints;d.querySelector(".u-qty").oninput=hints}
+const readUses=()=>[...$("uses").children].map(d=>({key:d.querySelector(".u-item").value,item:byKey(d.querySelector(".u-item").value),qty:parseFloat(d.querySelector(".u-qty").value)||0})).filter(u=>u.key||u.qty);
+/* the same item twice: add the quantities before checking the shelf */
+function useProblem(U){const need={};for(let i=0;i<U.length;i++){const u=U[i],w=U.length>1?" (row "+(i+1)+")":"";
+    if(!u.item)return "Choose the item from stock"+w+". If it is not there, record the stock in first.";
+    if(!(u.qty>0))return "Enter how much was used"+w+".";need[u.key]=(need[u.key]||0)+u.qty}
+  for(const k in need){const it=byKey(k);if(need[k]>it.qty)return "Only "+qtyTxt(it)+" of "+it.material+(it.size?" "+it.size:"")+" in stock. Record the stock in first, or count the shelf."}return ""}
+$("use-add").onclick=()=>{addUse();hints()};
+$("os-cost").addEventListener("input",()=>{const n=num($("os-cost").value);$("os-cost").value=n?fmt(n):""});
+/* ---- payments that are regular commitments (SACCOs, salaries, NSSF) ---- */
+let commits=load("me-commits",[]);
+function commitOpts(){const ln=$("out-line").value,L=commits.filter(c=>c.line===ln),box=$("out-commit-box"),sel=$("out-commit");box.hidden=!L.length;if(!L.length)return;
+  const cur=sel.value,sig=ln+"|"+L.map(c=>c.name).join("|");
+  if(sel.dataset.sig!==sig){sel.dataset.sig=sig;sel.innerHTML='<option value="">Choose…</option>'+L.map(c=>"<option>"+esc(c.name)+"</option>").join("")+'<option value="-">Other (not a regular one)</option>';sel.value=L.some(c=>c.name===cur)||cur==="-"?cur:""}
+  const c=L.find(x=>x.name===sel.value);
+  $("commit-hint").textContent=c?(c.amount?"Usual amount "+fmt(c.amount)+". ":"")+"Counts against "+c.name+"; anything not paid stays owed.":sel.value==="-"?"Not counted against any commitment.":"Choose which one, so what is still owed stays correct."}
+$("out-commit").addEventListener("change",()=>{const c=commits.find(x=>x.name===$("out-commit").value);if(c){if(c.amount&&!num($("amt").value))$("amt").value=fmt(c.amount);if(!val("out-to"))$("out-to").value=c.name}hints()});
 let kind="in";
 const MORE_WHAT={in:"Job no., receipt no., banked date, photo",out:"Job no., voucher, approvals, photo",petty:"Job no., slip no., photo"};
-function setKind(k){kind=k;$("photo-box").hidden=k==="stock";$("more").hidden=k==="stock";$("more-what").textContent=MORE_WHAT[k]||"";$("amt-box").hidden=k==="stock";$("stock-view").hidden=k!=="stock";if(k==="stock")loadStock();$("kind").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===k));document.querySelectorAll("[data-for]").forEach(d=>d.hidden=d.dataset.for!==k);$("msg").textContent="";hints()}
+function setKind(k){kind=k;$("photo-box").hidden=k==="stock";$("more").hidden=k==="stock";$("more-what").textContent=MORE_WHAT[k]||"";$("amt-box").hidden=k==="stock";$("stock-view").hidden=k!=="stock";if(k==="stock"||k==="in")loadStock(true);$("kind").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===k));document.querySelectorAll("[data-for]").forEach(d=>d.hidden=d.dataset.for!==k);$("msg").textContent="";hints()}
 $("kind").querySelectorAll("button").forEach(b=>b.onclick=()=>setKind(b.dataset.k));
 $("amt").addEventListener("input",()=>{const n=num($("amt").value);$("amt").value=n?fmt(n):"";hints()});
 ["in-kind","out-line","out-vch","out-ap1","out-ap2"].forEach(id=>$(id).addEventListener("input",hints));
@@ -547,7 +617,7 @@ function hints(){
   $("ret-box").hidden=!(k==="kind"||k==="earlier");$("ret-label").textContent=k==="kind"?"What we got in return":"When and how did they pay?";
   $("in-how-box").hidden=$("in-bank-box").hidden=["credit","earlier","kind"].includes(k);
   $("pay-help").textContent={full:"",notexact:"Type the job price above and what the client gave.",credit:"Nothing paid yet. The client goes on the Pending list until they pay.",
-    depWork:"The deposit counts as money in today. The job stays on the Pending list until the work is delivered.",depInstr:"The deposit counts as money in today. The job stays on the Pending list until the client gives instructions.",
+    depWork:"The deposit counts as money in today. The job stays on the Pending list until the work is delivered. Record the stock used when you deliver (Stock → Used, with the job no.).",depInstr:"The deposit counts as money in today. The job stays on the Pending list until the client gives instructions.",
     earlier:"No new money today – this only records the work for money we already had.",kind:"No cash today – the value is recorded as an exchange."}[k];
   const dt=$("due-text");$("change-ask").hidden=!(k==="notexact"&&ip.change);
   let txt="",red=false;
@@ -566,12 +636,17 @@ function hints(){
   $("out-to-label").textContent=ok===1?"Who do we owe?":ok===2?"Who has the change?":"Paid to";
   const sp=num($("amt").value),gv=num($("out-given").value);
   $("back-text").textContent=!sp||!gv?"Type the amount spent above and the money given out.":gv>sp?"Change to come back: "+fmt(gv-sp)+" UGX":"Money given must be more than the amount spent.";
-  $("split").innerHTML=(a&&$("in-kind").value==="Client payment")?[["Job costs (37.5%)",a*S.job],["Tax pot (15%)",a*S.tax],["Save first (25%)",a*S.save],["Left for running costs",a*(1-S.job-S.tax-S.save)]].map(r=>"<span>"+r[0]+"</span><b>"+fmt(r[1])+"</b>").join(""):"";
+  {const sk=$("in-kind").value,depo=k==="depWork"||k==="depInstr",on=(sk==="Client payment"||/^Extra income/.test(sk))&&!depo,sv=inSale();
+   $("sale-box").hidden=!on;$("use-box").hidden=!on||!(sv==="Stock"||sv==="Mixed");$("os-box").hidden=!on||!(sv==="Outsourced"||sv==="Mixed");
+   $("sale-help").textContent=!sv?"Choose one, so every sale shows where the work came from.":{"Stock":"The stock used comes off the stock list. Only what is in stock can be chosen.","Outsourced":"Who did the work and what they charge. Their charge goes into Money out, linked to this sale.","Service only":"No materials or outside work – design, typing, consultancy and similar.","Mixed":"Fill in what applies: the stock used, the outsourced work, or both."}[sv];
+   $("use-warn").textContent=$("use-box").hidden?"":(()=>{const U=readUses();return U.some(u=>u.item&&u.qty)?useProblem(U.filter(u=>u.item&&u.qty)):""})()}
+  if(kind==="out")commitOpts();
+  $("split").innerHTML=(a&&acct&&acct.perm.totals&&$("in-kind").value==="Client payment")?[["Job costs (37.5%)",a*S.job],["Tax pot (15%)",a*S.tax],["Save first (25%)",a*S.save],["Left for running costs",a*(1-S.job-S.tax-S.save)]].map(r=>"<span>"+r[0]+"</span><b>"+fmt(r[1])+"</b>").join(""):"";
   const xi=/^Extra income/.test($("in-kind").value);
   $("in-desc-box").hidden=!($("in-kind").value==="Other"||xi);$("in-desc-label").textContent=xi?"What was the work? (e.g. consultancy, repairs)":"Description (what is this money?)";
   const ln=$("out-line").value,mat=ln==="Job materials",spare=ln==="Spare parts",tech=ln==="Technician / repairs";
   $("mat-box").hidden=!mat;$("part-box").hidden=!spare;$("mach-box").hidden=!(spare||tech);
-  {const R=itemRows(),many=R.length>1;R.forEach((r,i)=>{fitRow(r);r.querySelector(".item-head").hidden=!many;r.querySelector(".i-n").textContent="Item "+(i+1);r.querySelector(".i-price-box").hidden=!many});
+  {const R=itemRows(),many=R.length>1;R.forEach((r,i)=>{fitRow(r);r.querySelector(".item-head").hidden=!many;r.querySelector(".i-n").textContent="Item "+(i+1);r.querySelector(".i-price-box").hidden=!many;r.querySelector(".i-desc-l").textContent=many?"Description of item "+(i+1):"Description (optional)"});
    const RI=readItems();R.forEach((r,i)=>{const it=RI[i],p=prices[[it.material,it.size,it.unit].join("|")],el=r.querySelector(".i-last");el.hidden=!p||!it.material;if(!p)return;
      const each=it.qty>0?(many?it.price:(it.price||num($("amt").value)))/it.qty:0,up=each&&each>p.each*1.1;
      el.className="last i-last"+(up?" up":"");el.textContent="Last time: "+fmt(p.each)+" each ("+p.qty+" for "+fmt(p.total)+(p.from?" from "+p.from:"")+(p.date?", "+p.date:"")+")"+(up?" – this is "+Math.round((each/p.each-1)*100)+"% more":"")});
@@ -581,14 +656,18 @@ function hints(){
   $("out-why-box").hidden=!(ln==="Other business cost"||tech||spare);
   $("out-why-label").textContent=tech?"What did the technician do?":spare?"Details (optional)":"Reason for this cost";
   if(kind==="out"&&tech&&$("out-to-label").textContent==="Paid to")$("out-to-label").textContent="Technician's name";
-  const sw=sWhat();$("s-other-box").hidden=$("s-type").value!=="Other";$("s-job-box").hidden=sw!=="Used";$("s-val-box").hidden=sw!=="Spoiled / damaged";
-  $("s-mach-box").hidden=$("s-col-box").hidden=!CONSUMABLE.includes($("s-type").value);
+  const sw=sWhat(),sin=sw==="Stock in",pk=sw==="Used"||sw==="Spoiled / damaged",pi=pk?byKey($("s-pick").value):null;
+  $("s-in-box").hidden=!sin;$("s-form").hidden=sin;document.querySelector(".savebar").hidden=kind==="stock"&&sin;
+  $("s-pick-box").hidden=!pk;$("s-full-box").hidden=pk;
+  $("s-other-box").hidden=pk||$("s-type").value!=="Other";$("s-job-box").hidden=sw!=="Used";$("s-val-box").hidden=sw!=="Spoiled / damaged";
+  $("s-col-box").hidden=pk||!CONSUMABLE.includes($("s-type").value);$("s-mach-box").hidden=pk?!(pi&&CONSUMABLE.some(c=>pi.material.startsWith(c))):!CONSUMABLE.includes($("s-type").value);
   matFit("s-type","s-size","s-unit","s-qty");
-  $("s-qty-label").textContent=SQM.includes($("s-type").value)?(sw==="Counted"?"Square metres there now (m²)":"Square metres (m²)"):sw==="Counted"?"How many are there now?":"Quantity";
+  const sqm=pk?pi&&pi.unit==="m²":SQM.includes($("s-type").value);
+  $("s-qty-label").textContent=sqm?(sw==="Counted"?"Square metres there now (m²)":"Square metres (m²)"):sw==="Counted"?"How many are there now?":"Quantity";
   $("s-det-label").textContent=sw==="Spoiled / damaged"?"What happened? (e.g. paper jam, wrong print, water)":"Details (optional)";
-  $("s-help").textContent={"Used":"Material taken from stock for a job.","Spoiled / damaged":"Material lost to spoiling or damage. Its value is recorded.","Counted":"Use this after counting the shelf – it sets the stock to the number you counted."}[sw];
-  const si=stockItem(sMat(),$("s-size").value,$("s-unit").value);
-  if(sw!=="Counted")$("s-help").textContent+=si&&si.qty>0?" In stock: "+(Math.round(si.qty*100)/100)+" "+(si.unit||"")+".":" Not in stock yet.";
+  $("s-help").textContent={"Stock in":"New stock bought.","Used":"Material taken from stock for a job. Choose it from what is in stock.","Spoiled / damaged":"Material lost to spoiling or damage. Its value is recorded.","Counted":"Use this after counting the shelf – it sets the stock to the number you counted."}[sw];
+  const si=pk?pi:stockItem(sMat(),$("s-size").value,$("s-unit").value);
+  if(pk)$("s-help").textContent+=pi?" In stock: "+qtyTxt(pi)+".":(stockData.items||[]).some(i=>i.qty>0)?"":" Nothing is in stock – record stock in first.";
   if(sw==="Spoiled / damaged"&&!sValTouched){const q=parseFloat($("s-qty").value)||0;$("s-val").value=si&&si.avgCost&&q?fmt(si.avgCost*q):""}
   $("s-val-hint").textContent=si&&si.avgCost?"Worked out from the average price paid: "+fmt(si.avgCost)+" per "+(si.unit||"unit")+". Change it if needed.":"";
   const w=[],oa=kind==="out"?sp:0;
@@ -602,7 +681,7 @@ function hints(){
   $("out-warn").textContent=w.join(" ");
   if(w.length)$("more").open=true;
   $("save-what").textContent={in:"Money in",out:"Money out",petty:"Petty cash",stock:"Stock – "+sw.toLowerCase()}[kind];
-  $("save-amt").textContent=kind==="stock"?(($("s-qty").value||"0")+" "+$("s-unit").value):"UGX "+fmt(num($("amt").value));
+  $("save-amt").textContent=kind==="stock"?(($("s-qty").value||"0")+" "+(pk?(pi?pi.unit||"":""):$("s-unit").value)):"UGX "+fmt(num($("amt").value));
 }
 const val=id=>$(id).value.trim();
 
@@ -617,6 +696,13 @@ $("f").addEventListener("submit",e=>{
     if((ip.k==="kind"||ip.k==="earlier")&&!ip.ret)return msg($("msg"),ip.k==="kind"?"Write what we got in return.":"Write when and how they paid.",false);
     if(!$("in-how-box").hidden&&inHow()==="Mixed"&&mixSum("in")!==ip.amount)return msg($("msg"),"The cash, MoMo and bank parts must add up to "+fmt(ip.amount)+".",false);
     if(($("in-kind").value==="Other"||/^Extra income/.test($("in-kind").value))&&!val("in-desc"))return msg($("msg"),/^Extra/.test($("in-kind").value)?"Write what the work was.":"Write a description for this money.",false);
+    if(!$("sale-box").hidden){const sv=inSale(),U=readUses(),st=sv==="Stock"||sv==="Mixed",os=sv==="Outsourced"||(sv==="Mixed"&&(val("os-to")||num($("os-cost").value)));
+      if(!sv)return msg($("msg"),"Choose what this sale used: stock, outsourced, service only or mixed.",false);
+      if(sv==="Stock"&&!U.length)return msg($("msg"),"Choose the stock this sale used.",false);
+      if(st&&U.length){const pr=useProblem(U);if(pr)return msg($("msg"),pr,false)}
+      if(os&&!val("os-to"))return msg($("msg"),"Write who did the outsourced work.",false);
+      if(os&&!num($("os-cost").value))return msg($("msg"),"Type what the outsourced work costs.",false);
+      if(sv==="Mixed"&&!U.length&&!os)return msg($("msg"),"For Mixed, add the stock used, the outsourced work, or both.",false)}
   }
   const given=num($("out-given").value);
   if(kind==="out"){
@@ -633,10 +719,12 @@ $("f").addEventListener("submit",e=>{
       for(let i=0;i<I.length;i++){const w=many?" (item "+(i+1)+")":"";
         if(I[i].base==="Other"&&!I[i].material)return msg($("msg"),"Describe the material bought"+w+".",false);
         if(!(I[i].qty>0))return msg($("msg"),"Enter how much was bought"+w+".",false);
-        if(many&&!(I[i].price>0))return msg($("msg"),"Enter the price of item "+(i+1)+" ("+I[i].material+").",false)}
+        if(many&&!(I[i].price>0))return msg($("msg"),"Enter the price of item "+(i+1)+" ("+I[i].material+").",false);
+        if(many&&!I[i].desc)return msg($("msg"),"Write a description for item "+(i+1)+" ("+I[i].material+"), so each item bought together is clear in stock.",false)}
       const tot=I.reduce((a,x)=>a+x.price,0);
       if(many&&tot!==amount)return msg($("msg"),"The item prices add up to "+fmt(tot)+" but the amount is "+fmt(amount)+". Make them the same.",false)}
     if(ln==="Spare parts"&&!val("sp-part"))return msg($("msg"),"Write which spare part.",false);
+    if(!$("out-commit-box").hidden&&!$("out-commit").value)return msg($("msg"),"Choose which "+ln+" this is (or Other).",false);
     if(ln==="Technician / repairs"&&!val("out-why"))return msg($("msg"),"Write what the technician did.",false);
   }
   const t=new Date(),date=today(),at=date+" "+pad(t.getHours())+":"+pad(t.getMinutes()),id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -647,34 +735,40 @@ $("f").addEventListener("submit",e=>{
       desc:[($("in-kind").value==="Other"||/^Extra income/.test($("in-kind").value))?val("in-desc"):"",ip.k==="earlier"?"Paid earlier: "+ip.ret:""].filter(Boolean).join(" · "),payType:PAY[ip.k],price:ip.price,jobStatus:ip.job,inReturn:ip.k==="kind"?ip.ret:""};
     if(ip.k==="notexact"){r.gave=num($("in-gave").value);r.change=ip.change;r.changeStatus=ip.change?(inChange()==="Given now"?"Given":"Owed"):""}
     r.balance=ip.balance;
+    if(!$("sale-box").hidden){const sv=inSale(),U=readUses();r.saleType=sv;
+      if(sv==="Stock"||sv==="Mixed")r.uses=U.map(u=>({material:u.item.material,size:u.item.size||"",unit:u.item.unit||"",qty:u.qty}));
+      if((sv==="Outsourced"||sv==="Mixed")&&val("os-to")){r.osTo=val("os-to");r.osCost=num($("os-cost").value);r.osPay=OS_PAY[osPay()]||"owe"}}
     if(r.how==="Mixed"){const m=mixParts("in");r.cashPart=m.cash;r.momoPart=m.momo;r.bankPart=m.bank}
   }
   else if(kind==="out"){const line=$("out-line").value;r={id,type:"out",date,amount:ok===1?0:amount,to:val("out-to"),line,bucket:LINES[line],job:val("out-job"),how:ok===1?"":outHow(),from:outFrom(),voucher:val("out-vch"),ap1:val("out-ap1"),ap2:val("out-ap2"),why:["Other business cost","Technician / repairs","Spare parts"].includes(line)?val("out-why"):"",payType:$("out-pay").value};
-    if(line==="Job materials"){const I=readItems().map(x=>({material:x.material,size:x.size,qty:x.qty,unit:x.unit,price:I1(x.price),machine:x.machine}));
+    if(line==="Job materials"){const I=readItems().map(x=>({material:x.material,size:x.size,qty:x.qty,unit:x.unit,price:I1(x.price),machine:x.machine,desc:x.desc}));
       if(I.length===1&&!I[0].price)I[0].price=amount;
       r.items=I;r.material=I.map(x=>x.material+(I.length>1?" x"+x.qty:"")).join(", ");r.size=I.length===1?I[0].size:"";r.qty=I.length===1?I[0].qty:I.reduce((a,x)=>a+x.qty,0);r.unit=I.length===1?I[0].unit:"";r.machine=I.length===1?I[0].machine:"";
       if(val("m-det"))r.why=(r.why?r.why+" · ":"")+val("m-det")}
     if(line==="Spare parts")r.part=val("sp-part");
+    if(!$("out-commit-box").hidden&&$("out-commit").value!=="-")r.commit=$("out-commit").value;
     if(!$("mach-box").hidden)r.machine=val("out-mach");
     if(r.how==="Mixed"){const m=mixParts("out");r.cashPart=m.cash;r.momoPart=m.momo;r.bankPart=m.bank}
     if(ok===1)r.owed=amount;if(ok===2){r.given=given;r.changeBack=given-amount}}
   else{const line=$("p-line").value;r={id,type:"petty",date,amount,slip:val("p-slip"),to:val("p-to"),line,bucket:LINES[line],job:val("p-job"),purpose:val("p-purpose")}}
   r.shown=amount;r.at=at;r.by=acct.name;r.status="waiting";
+  (r.uses||[]).forEach(u=>{const it=byKey(sKey(u));if(it)it.qty=Math.max(0,it.qty-u.qty)});   // the picker shows what is left at once
   let noPhoto=false;if(photoData){r.photo=photoData;r.hasPhoto=1}
   data.push(r);try{localStorage.setItem("me-entries",JSON.stringify(data))}catch(e){if(r.photo){delete r.photo;r.hasPhoto=0;noPhoto=true}store()}
   resetForm();
-  const note=x=>(x.change&&x.changeStatus!=="Given"?" Change owed to client "+fmt(x.change)+".":"")+(x.balance?" Client still owes "+fmt(x.balance)+".":"")+(x.changeBack?" Change to come back: "+fmt(x.changeBack)+".":"")+(x.owed?" We owe "+(x.to||"")+" "+fmt(x.owed)+".":"")+(x.jobStatus?" Job: "+x.jobStatus.toLowerCase()+".":"")+((x.balance||x.change&&x.changeStatus!=="Given"||x.changeBack||x.owed||x.jobStatus)?" It is on the Pending list.":"");
+  const note=x=>(x.change&&x.changeStatus!=="Given"?" Change owed to client "+fmt(x.change)+".":"")+(x.balance?" Client still owes "+fmt(x.balance)+".":"")+(x.changeBack?" Change to come back: "+fmt(x.changeBack)+".":"")+(x.owed?" We owe "+(x.to||"")+" "+fmt(x.owed)+".":"")+(x.jobStatus?" Job: "+x.jobStatus.toLowerCase()+".":"")+(x.uses&&x.uses.length?" Stock used: "+x.uses.map(u=>u.qty+" "+u.unit+" "+u.material).join(", ")+".":"")+(x.osTo&&x.osPay==="owe"?" We owe "+x.osTo+" "+fmt(x.osCost)+".":"")+((x.balance||x.change&&x.changeStatus!=="Given"||x.changeBack||x.owed||x.jobStatus||(x.osTo&&x.osPay==="owe"))?" It is on the Pending list.":"");
   msg($("msg"),"Saved on the phone: "+fmt(amount)+" UGX. Sending…",true);
   sync().then(()=>{const x=data.find(d=>d.id===id);if(x&&x.status==="sent")msg($("msg"),"Saved to the shared sheet: "+fmt(amount)+" UGX."+note(x)+(noPhoto?" Photo not kept – phone storage is full.":""),true);else if(x&&x.status==="waiting")msg($("msg"),"Saved on the phone. It will be sent when there is internet.",true);loadOwed(true,true);fresh.stock=0;Object.keys(totalsCache).forEach(k=>totalsCache[k].t=0)});
 });
 
+["input","change"].forEach(t=>$("f").addEventListener(t,()=>{if($("msg").classList.contains("bad"))$("msg").textContent=""}));   // an old error goes once the form is changed
 /* ---- clear the whole form after a save (keeps the Money in / out / petty / stock tab) ---- */
 function resetForm(){
   document.querySelectorAll("#f input").forEach(i=>{if(i.type==="checkbox")i.checked=false;else i.value=""});
   document.querySelectorAll("#f select").forEach(s=>{s.selectedIndex=0});
   if([...$("out-line").options].some(o=>o.value==="Job materials"))$("out-line").value="Job materials";
-  document.querySelectorAll("#f .chips").forEach(c=>{const f=c.children[0];if(!f)return;c.dataset.v=f.textContent;[...c.children].forEach(b=>b.setAttribute("aria-pressed",b===f))});
-  itemRows().slice(1).forEach(r=>r.remove());
+  document.querySelectorAll("#f .chips").forEach(c=>{if(!c.children.length)return;const f=chipDefault(c);c.dataset.v=f?f.textContent:"";[...c.children].forEach(b=>b.setAttribute("aria-pressed",b===f))});
+  itemRows().slice(1).forEach(r=>r.remove());$("uses").innerHTML="";addUse();
   ["m-size","s-size"].forEach(id=>delete $(id).dataset.mat);
   sValTouched=false;setPhoto("");$("more").open=false;hints();
 }
@@ -696,8 +790,8 @@ $("count-open").onclick=()=>{
       $("cc-msg").textContent="";b.remove();
       const line=(d,what)=>d===0?what+" matches exactly ✓":Math.abs(d)<=100?what+" matches ✓":what+(d<0?" is SHORT by ":" is OVER by ")+fmt(Math.abs(d));
       $("cc-res").innerHTML=j.again?'<div class="cc-res good">This count was already saved.</div>':j.first?'<div class="cc-res good"><b>First count saved.</b><br>From now on each count is checked against the entries since the one before.</div>':
-        '<div class="cc-res '+(j.off?"bad":"good")+'"><b>'+esc(line(j.diff,"Cash"))+'</b><br>Counted '+fmt(num($("cc-cash").value))+' · expected '+fmt(j.expected)+'<br><span style="font-size:13px">Since the last count ('+esc(j.since)+')</span>'+
-        (j.momoDiff!=null?'<br><b>'+esc(line(j.momoDiff,"MoMo"))+'</b> · expected '+fmt(j.momoExpected):'')+
+        '<div class="cc-res '+(j.off?"bad":"good")+'"><b>'+esc(line(j.diff,"Cash"))+'</b><br>Counted '+fmt(num($("cc-cash").value))+(j.expected!=null?' · expected '+fmt(j.expected):'')+'<br><span style="font-size:13px">Since the last count ('+esc(j.since)+')</span>'+
+        (j.momoDiff!=null?'<br><b>'+esc(line(j.momoDiff,"MoMo"))+'</b>'+(j.momoExpected!=null?' · expected '+fmt(j.momoExpected):''):'')+
         (j.off?'<br><span style="font-size:13px">Phiona and Ernest have been told. Check for entries not yet made, change still owed, or money taken out.</span>':'')+'</div>';
     }catch(err){msg($("cc-msg"),err.server?err.message:"No internet – the count needs a connection. Try again.",false);b.disabled=false}
   };
@@ -756,7 +850,7 @@ function renderMine(){
   const nowWk=wk(ymd(new Date())),short=d=>new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
   const unsent=mine.filter(r=>r.status!=="sent"),groups={};
   mine.filter(r=>r.status==="sent").forEach(r=>{const k=wk(r.date||ymd(new Date()));(groups[k]=groups[k]||[]).push(r)});
-  const sum=L=>{let i=0,o=0;L.forEach(r=>{const a=num(r.shown??r.amount);if(r.type==="in")i+=a;else if(r.type!=="stock")o+=a});return L.length+" entr"+(L.length===1?"y":"ies")+(i?" · in "+fmt(i):"")+(o?" · out "+fmt(o):"")};
+  const sum=L=>{let i=0,o=0;L.forEach(r=>{const a=num(r.shown??r.amount);if(r.type==="in")i+=a;else if(r.type!=="stock")o+=a});return L.length+" entr"+(L.length===1?"y":"ies")+(acct.perm.totals?(i?" · in "+fmt(i):"")+(o?" · out "+fmt(o):""):"")};
   let h="";
   if(unsent.length)h+='<div class="wk"><h3>Not sent yet</h3><ul class="list">'+unsent.map(li).join("")+'</ul></div>';
   Object.keys(groups).sort().reverse().forEach(k=>{const L=groups[k],e=new Date(k+"T12:00");e.setDate(e.getDate()+6);
@@ -910,23 +1004,26 @@ async function loadStock(quiet,force){
 }
 function renderStock(){
   const it=stockData.items||[],L=stockData.lasting||[];
+  document.querySelectorAll(".u-item").forEach(pickOpts);pickOpts($("s-pick"));
   $("stock-list").innerHTML=it.length?it.map(()=>"<span></span><b></b>").join(""):'<span class="hint">Nothing yet. Materials appear here when they are bought under Money out → Job materials.</span>';
-  it.forEach((x,i)=>{const a=$("stock-list").children[i*2],b=$("stock-list").children[i*2+1];a.textContent=x.material+(x.size?" "+x.size:"")+(x.lastBought?" · last bought "+x.lastBought:"");b.textContent=(Math.round(x.qty*100)/100)+" "+(x.unit||"")+(x.low?" – LOW":"");if(x.low){a.style.color=b.style.color="var(--bad)"}});
+  it.forEach((x,i)=>{const a=$("stock-list").children[i*2],b=$("stock-list").children[i*2+1];a.textContent=x.material+(x.size?" "+x.size:"")+(x.lastBought?" · last bought "+x.lastBought:"")+(x.over?" · "+x.over+" used beyond stock – count the shelf":"");b.textContent=x.out||x.qty<=0?"OUT OF STOCK":(Math.round(x.qty*100)/100)+" "+(x.unit||"")+(x.low?" – LOW":"");if(x.low){a.style.color=b.style.color="var(--bad)"}});
   $("life-list").innerHTML=L.length?L.map(()=>'<div class="fixcard"><b class="t"></b><div class="hint d"></div></div>').join(""):'<span class="hint">Shows after the same toner, drum, ink or spare part is bought twice for a machine.</span>';
   L.forEach((x,i)=>{const c=$("life-list").children[i];c.querySelector(".t").textContent=x.item+" – "+(x.machine||"no machine");
     c.querySelector(".d").textContent=(x.lastLasted!=null?"Last one lasted "+x.lastLasted+" days"+(x.times>2?" (average "+x.average+" days)":"")+". ":"Bought once so far. ")+"Current one: "+x.currentDays+" days since "+x.lastDate+"."});
 }
 function sMat(){const m=$("s-type").value;return m==="Other"?val("s-other"):withCol(m,$("s-col-box").hidden?"":$("s-col").value)}
 function saveStock(){
-  const what=sWhat(),m=sMat(),q=parseFloat($("s-qty").value);
+  const what=sWhat(),pk=what==="Used"||what==="Spoiled / damaged",pi=pk?byKey($("s-pick").value):null,q=parseFloat($("s-qty").value);
+  if(what==="Stock in")return;
+  if(pk&&!pi)return msg($("msg"),"Choose the item from stock. If it is not on the list, record the stock in first (Stock in).",false);
+  const m=pk?pi.material:sMat(),size=pk?(pi.size||""):($("s-size").value==="No size"?"":$("s-size").value),unit=pk?(pi.unit||""):$("s-unit").value;
   if(!m)return msg($("msg"),"Describe the material.",false);
   if(!(q>0)&&!(what==="Counted"&&q===0))return msg($("msg"),"Enter the quantity.",false);
   if(what==="Spoiled / damaged"&&!val("s-det"))return msg($("msg"),"Write what happened to it.",false);
-  if(what!=="Counted"){const si=stockItem(m,$("s-size").value,$("s-unit").value),nm=m+($("s-size").value&&!["No size","m²"].includes($("s-size").value)?" "+$("s-size").value:"");
-    if(!si||si.qty<=0)return msg($("msg"),nm+" is not in stock. Add the stock first: record the purchase under Money out → Job materials, or use Counted if it is already on the shelf.",false);
-    if(q>si.qty)return msg($("msg"),"Only "+(Math.round(si.qty*100)/100)+" "+(si.unit||"")+" of "+nm+" in stock. Use Counted if the shelf has more.",false)}
+  if(pk&&q>pi.qty)return msg($("msg"),"Only "+qtyTxt(pi)+" of "+m+(size?" "+size:"")+" in stock. Stock can't go below zero – record the stock in, or use Counted if the shelf has more.",false);
   const t=new Date(),date=today(),at=date+" "+pad(t.getHours())+":"+pad(t.getMinutes()),id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  const r={id,type:"stock",date,at,what,material:m,size:$("s-size").value==="No size"?"":$("s-size").value,unit:$("s-unit").value,qty:q,value:what==="Spoiled / damaged"?num($("s-val").value):0,
+  if(pk)pi.qty=Math.max(0,pi.qty-q);
+  const r={id,type:"stock",date,at,what,material:m,size,unit,qty:q,value:what==="Spoiled / damaged"?num($("s-val").value):0,
     job:what==="Used"?val("s-job"):"",details:val("s-det"),machine:$("s-mach-box").hidden?"":val("s-mach"),by:acct.name,status:"waiting",amount:0};
   data.push(r);store();
   resetForm();
@@ -934,11 +1031,21 @@ function saveStock(){
   sync().then(()=>{const x=data.find(d=>d.id===id);msg($("msg"),x&&x.status==="sent"?"Saved: "+what.toLowerCase()+" "+q+" "+r.unit+" of "+m+".":"Saved on the phone. It will be sent when there is internet.",true);loadStock(true,true)});
 }
 $("stock-refresh").onclick=()=>loadStock(false,true);
-renderStock();fillLists();
+renderStock();fillLists();addUse();pickOpts($("s-pick"));
+$("s-pick").addEventListener("change",hints);
+/* Stock in: the purchase is recorded under Money out, so the payment and the stock stay linked */
+$("s-in-go").onclick=()=>{if(!acct.perm.out)return msg($("msg"),"Your account can't record money out. Ask Phiona or Ernest.",false);
+  setKind("out");$("out-pay").value="Paid now";if([...$("out-line").options].some(o=>o.value==="Job materials"))$("out-line").value="Job materials";hints();
+  msg($("msg"),"Stock in: add each item with its quantity, price and description, then Save.",true);$("amt").focus()};
 
 /* ---- owed list ---- */
 let owedList=load("me-owed",[]);
-const OWED_GROUPS=[["balance","Clients still owe us (credit and balances)","Paid"],["deliver","Deposits – work still to deliver","Work delivered"],["instr","Deposits – waiting for instructions","Instructions received"],["change","We owe clients change (left with us)","Change given back"],["supplier","We owe suppliers / outside services","Paid"],["back","Change to come back to us","Change returned"]];
+/* kind: what it is, which side, the settle button, and how it can be paid */
+const OK={balance:["Client owes","us","Paid","in"],back:["Change to come back","us","Change returned",""],unbanked:["Not banked – owed to the company","us","Record bank deposit","bank"],
+  change:["Change we owe the client","we","Change given back",""],supplier:["We owe","we","Paid","out"],deliver:["Deposit paid – work to deliver","we","Work delivered",""],
+  instr:["Deposit paid – waiting for instructions","we","Instructions received",""],commit:["Commitment not paid","we","Record payment","out"],
+  taxpot:["Tax pot not set aside (15%)","we","Record tax set aside","out"],savepot:["Savings not made (25%)","we","Record savings","out"]};
+const MONEY=["balance","supplier","change","back","commit","unbanked","taxpot","savepot"];
 async function loadOwed(quiet,force){
   if(!acct)return;
   renderOwed();if(!force&&!stale("owed"))return;fresh.owed=Date.now();
@@ -948,38 +1055,54 @@ async function loadOwed(quiet,force){
   const b=$("owed-badge");b.hidden=!owedList.length;b.textContent=owedList.length;renderOwed();renderHome();
 }
 function renderOwed(){
-  const box=$("owed");
+  const box=$("owed"),admin=acct&&acct.perm.totals;
   if(!owedList.length){box.innerHTML='<div class="card"><p class="hint" style="margin:0">Nothing pending. All settled.</p></div>';return}
-  box.innerHTML=OWED_GROUPS.map(g=>{const n=owedList.filter(o=>o.kind===g[0]);return n.length?'<h2>'+esc(g[1])+'</h2><div class="card" data-g="'+g[0]+'"></div>':""}).join("");
-  OWED_GROUPS.forEach(g=>{
-    const card=box.querySelector('[data-g="'+g[0]+'"]');if(!card)return;
-    const items=owedList.filter(o=>o.kind===g[0]);
-    card.innerHTML=items.map(()=>'<div class="fixcard"><div class="kv"><span class="w"></span><b class="m"></b></div><div class="hint d"></div><div class="pay" hidden><label>How did they pay?</label><div class="chips"><button type="button" aria-pressed="true">Cash</button><button type="button" aria-pressed="false">MoMo</button><button type="button" aria-pressed="false">Bank / EFT</button></div></div><div class="part" hidden><label>Amount paid now (UGX)</label><input class="amt pa" inputmode="numeric" autocomplete="off"><p class="hint ph" style="margin-top:4px"></p></div><button class="btn ok"></button></div>').join("");
-    items.forEach((o,i)=>{
-      const c=card.children[i],btn=c.querySelector(".ok");let how="Cash";
-      c.querySelector(".w").textContent=o.who;c.querySelector(".m").textContent=fmt(o.amount);
-      c.querySelector(".d").textContent=o.date+" · entered by "+o.by+(o.days>2?" · "+o.days+" days ago":"");
-      if(o.days>2)c.querySelector(".d").style.color="var(--bad)";
-      const money=["balance","supplier","change","back"].includes(o.kind),pa=c.querySelector(".pa"),ph=c.querySelector(".ph");
-      const paid=()=>money?Math.min(num(pa.value)||o.amount,o.amount):o.amount,isPart=()=>money&&paid()<o.amount;
-      const label=()=>{btn.textContent=isPart()?"✓ Record part payment":"✓ "+g[2];delete btn.dataset.sure;
-        ph.textContent=isPart()?fmt(o.amount-paid())+" will stay on this list.":num(pa.value)>o.amount?"That is more than "+fmt(o.amount)+" – only "+fmt(o.amount)+" will be recorded.":"Paying only part? Type the amount paid now."};
-      if(money){c.querySelector(".part").hidden=false;pa.value=fmt(o.amount);if(o.kind==="change")c.querySelector(".part label").textContent="Change given back now (UGX)";if(o.kind==="back")c.querySelector(".part label").textContent="Change returned now (UGX)";
-        pa.addEventListener("input",()=>{const n=num(pa.value);pa.value=n?fmt(n):"";label()})}
-      label();
-      if(o.kind==="balance"||o.kind==="supplier"){c.querySelector(".pay").hidden=false;if(o.kind==="supplier")c.querySelector(".pay label").textContent="How did we pay?";[...c.querySelectorAll(".chips button")].forEach(x=>x.onclick=()=>{how=x.textContent;[...c.querySelectorAll(".chips button")].forEach(y=>y.setAttribute("aria-pressed",y===x))})}
-      btn.onclick=async()=>{
-        if(money&&!(num(pa.value)>0))return msg($("o-msg"),"Type the amount paid.",false);
-        if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent="Tap again to confirm "+fmt(paid());return}
-        btn.disabled=true;
-        const amount=paid(),ref=btn.dataset.ref||(btn.dataset.ref=Date.now().toString(36));
-        try{const j=await api({action:"settle",user:acct.name,pin:acct.pin,id:o.id,kind:o.kind,how,amount,ref});
-          const left=j.left!=null?j.left:o.amount-amount,tail=left>0?" "+fmt(left)+" still pending.":"";
-          msg($("o-msg"),o.kind==="balance"?fmt(j.added||amount)+" recorded as money in."+tail:o.kind==="supplier"?fmt(j.added||amount)+" recorded as money out."+tail:o.kind==="instr"?"Instructions received – the job is now under work to deliver.":left>0?"Part recorded: "+fmt(amount)+"."+tail:"Done – removed from the list.",true);await loadOwed(true,true)}
-        catch(err){msg($("o-msg"),err.server?err.message:"No internet.",false);btn.disabled=false}
-      };
-    });
+  const sideOf=o=>o.side||(OK[o.kind]||[])[1]||"we",money=o=>MONEY.includes(o.kind);
+  box.innerHTML="";
+  [["us","Owed to us","Clients, people and the company's own money that should come to us."],["we","We owe","Suppliers, clients, commitments and the pots the plan says to fill."]].forEach((sd,si)=>{
+    const L=owedList.filter(o=>sideOf(o)===sd[0]);
+    if(si===1)box.insertAdjacentHTML("beforeend",'<hr class="divider" aria-hidden="true">');
+    const tot=L.filter(money).reduce((t,o)=>t+o.amount,0);
+    box.insertAdjacentHTML("beforeend",'<div class="side '+sd[0]+'"><h2><span>'+sd[1]+'</span>'+(admin&&tot?'<span>'+fmt(tot)+'</span>':'')+'</h2><p>'+(L.length?esc(sd[2]):"Nothing here.")+'</p></div>');
+    const people={};L.forEach(o=>{(people[o.who]=people[o.who]||[]).push(o)});
+    const names=Object.keys(people).sort((x,y)=>Math.max(...people[y].map(o=>o.days))-Math.max(...people[x].map(o=>o.days)));
+    names.forEach(nm=>{
+      const P=people[nm],pt=P.filter(money).reduce((t,o)=>t+o.amount,0),old=P.some(o=>o.days>2||o.computed);
+      const d=document.createElement("details");d.className="person";d.open=names.length<=4;
+      d.innerHTML='<summary><span class="nm"></span><span class="ct"></span>'+(admin&&pt?'<b></b>':'')+'</summary>';
+      d.querySelector(".nm").textContent=nm;if(old)d.querySelector(".nm").style.color="var(--bad)";
+      d.querySelector(".ct").textContent=P.length+" entr"+(P.length===1?"y":"ies");if(admin&&pt)d.querySelector("b").textContent=fmt(pt);
+      P.forEach(o=>d.appendChild(owedCard(o)));box.appendChild(d)});
   });
+}
+function owedCard(o){
+  const k=OK[o.kind]||[o.kind,"we","Done",""],money=MONEY.includes(o.kind),c=document.createElement("div");c.className="fixcard";
+  c.innerHTML='<div class="kv"><span><span class="tag"></span><span class="w"></span></span><b class="m"></b></div><div class="hint d"></div><div class="pay" hidden><label>How?</label><div class="chips"></div></div><div class="part" hidden><label>Amount now (UGX)</label><input class="amt pa" inputmode="numeric" autocomplete="off"><p class="hint ph" style="margin-top:4px"></p></div><button class="btn ok"></button>';
+  const btn=c.querySelector(".ok"),pa=c.querySelector(".pa"),ph=c.querySelector(".ph");
+  c.querySelector(".tag").textContent=k[0];c.querySelector(".w").textContent=o.what||"";c.querySelector(".m").textContent=fmt(o.amount);
+  c.querySelector(".d").textContent=(o.computed?o.date?"since "+o.date:"":o.date+" · entered by "+o.by)+(o.days>2?" · "+o.days+" days":"");
+  if(o.days>2||o.computed)c.querySelector(".d").style.color="var(--bad)";
+  const H={in:["Cash","MoMo","Bank / EFT"],out:["Cash","MoMo","Bank"],bank:["Cash deposit","MoMo sweep"]}[k[3]];let how=H?H[0]:"Cash";
+  if(H){c.querySelector(".pay").hidden=false;c.querySelector(".pay label").textContent=o.kind==="balance"?"How did they pay?":o.kind==="unbanked"?"How was it banked?":"How did we pay?";
+    const ch=c.querySelector(".chips");ch.innerHTML=H.map((x,i)=>'<button type="button" aria-pressed="'+(i===0)+'">'+esc(x)+'</button>').join("");
+    [...ch.children].forEach(x=>x.onclick=()=>{how=x.textContent;[...ch.children].forEach(y=>y.setAttribute("aria-pressed",y===x))})}
+  const paid=()=>money?Math.min(num(pa.value)||o.amount,o.amount):o.amount,isPart=()=>money&&paid()<o.amount;
+  const label=()=>{btn.textContent=isPart()?"✓ Record part":"✓ "+k[2];delete btn.dataset.sure;
+    ph.textContent=isPart()?fmt(o.amount-paid())+" will stay on this list.":num(pa.value)>o.amount?"That is more than "+fmt(o.amount)+" – only "+fmt(o.amount)+" will be recorded.":"Only part? Type the amount now."};
+  if(money){c.querySelector(".part").hidden=false;pa.value=fmt(o.amount);pa.addEventListener("input",()=>{const n=num(pa.value);pa.value=n?fmt(n):"";label()})}
+  label();
+  btn.onclick=async()=>{
+    if(money&&!(num(pa.value)>0))return msg($("o-msg"),"Type the amount.",false);
+    if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent="Tap again to confirm "+fmt(paid());return}
+    btn.disabled=true;
+    const amount=paid(),ref=btn.dataset.ref||(btn.dataset.ref=Date.now().toString(36)),h=how==="Cash deposit"?"Cash":how==="MoMo sweep"?"MoMo":how;
+    try{const j=await api({action:"settle",user:acct.name,pin:acct.pin,id:o.id,kind:o.kind,how:h,amount,ref});
+      const left=j.left!=null?j.left:o.amount-amount,tail=left>0?" "+fmt(left)+" still pending.":"";
+      msg($("o-msg"),o.kind==="balance"?fmt(j.added||amount)+" recorded as money in."+tail:o.computed||o.kind==="supplier"?fmt(j.added||amount)+" recorded as money out."+tail:o.kind==="instr"?"Instructions received – the job is now under work to deliver.":left>0?"Part recorded: "+fmt(amount)+"."+tail:"Done – removed from the list.",true);
+      await loadOwed(true,true);Object.keys(totalsCache).forEach(x=>totalsCache[x].t=0)}
+    catch(err){msg($("o-msg"),err.server?err.message:"No internet.",false);btn.disabled=false}
+  };
+  return c;
 }
 $("owed-refresh").onclick=()=>loadOwed(false,true);
 
@@ -1015,7 +1138,25 @@ function renderTotals(s){
     $("attn-box").hidden=!at.length;$("attn").innerHTML=kv(at);
     const ppl=Object.entries(s.byUser||{}).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]);
     $("people").innerHTML=ppl.length?kv(ppl.map(x=>[x[0],x[1]+" entries"])):"<span class=hint>No entries this month.</span>";
+    renderPrinciples(s);
   }
+}
+/* principles: each assumption of the plan, against the entries that prove it */
+function renderPrinciples(s){
+  const P=s.pr,A=s.prAll;if(!P){$("princ").innerHTML='<span class="hint">Update the Google Sheet script to see this.</span>';return}
+  const st=s.prStart?niceDate(s.prStart):"the start";
+  const row=(title,short,okTxt,d)=>'<div class="pr"><b>'+esc(title)+'</b>'+(short?'<span class="no">✗ short '+fmt(short)+'</span>':'<span class="ok">✓ '+esc(okTxt)+'</span>')+'<span class="d">'+esc(d)+'</span></div>';
+  let h='<p class="lbl2" style="margin:8px 0 0">This period</p>';
+  h+=row("Tax pot 15%",P.tax.short,"set aside","Should be "+fmt(P.tax.exp)+" of earnings · set aside "+fmt(P.tax.done)+" (Money out → Tax)");
+  h+=row("Savings 25%",P.save.short,"saved","Should be "+fmt(P.save.exp)+" · saved "+fmt(P.save.done)+" (SACCO, reserve, investments, goal fund)");
+  h+=row("Banking",P.bank.short,"banked","Money in by cash and MoMo "+fmt(P.bank.cashIn)+" − spent "+fmt(P.bank.out+P.bank.changeOut)+(P.bank.float?" − float "+fmt(P.bank.float):"")+" = "+fmt(P.bank.exp)+" would have been banked · banked "+fmt(P.bank.done));
+  (P.bank.weeks||[]).forEach(w=>{h+='<div class="pr"><span class="d" style="grid-column:1">Week of '+esc(niceDate(w.from))+': would have been banked '+fmt(Math.max(0,w.left))+'</span><span class="d" style="grid-column:2;text-align:right">banked '+fmt(w.banked)+'</span></div>'});
+  h+='<p class="lbl2" style="margin:14px 0 0">Since '+esc(st)+' (still owed)</p>';
+  h+=row("Money not banked",A.bank.short,"all banked",A.bank.short?"Owed to the company. It clears when bank deposits are recorded.":"Everything left after spending was banked.");
+  h+=row("Tax pot",A.tax.short,"up to date","Should be "+fmt(A.tax.exp)+" · set aside "+fmt(A.tax.done));
+  h+=row("Savings",A.save.short,"up to date","Should be "+fmt(A.save.exp)+" · saved "+fmt(A.save.done));
+  (s.commits||[]).forEach(c=>{h+=row(c.name,c.owed,c.times?"paid":"nothing due yet",c.line+(c.pct?" ("+c.pct+" of last month's wages)":"")+" · due "+fmt(c.due)+" · paid "+fmt(c.paid)+(c.unpaid?" · "+c.unpaid+" unpaid since "+c.sinceText:""))});
+  $("princ").innerHTML=h;
 }
 $("month").oninput=()=>loadTotals();
 let period="month";
@@ -1066,6 +1207,7 @@ async function boot(){
     acct.perm=j.user;keep("me-acct",acct);
     if(changed)start();
     setBadge("owed-badge",j.pending);if(j.prices){prices=j.prices;keep("me-prices",prices);hints()}
+    if(j.commits){commits=j.commits;keep("me-commits",commits);hints()}
     if(acct.perm.totals){fixCount=j.fixes||0;setBadge("fix-badge",(j.fixes||0)+(j.review||0));if(j.alerts)gotAlerts(j.alerts)}
   }catch(err){if(err.server&&/PIN|switched off|name/i.test(err.message)){acct=null;try{localStorage.removeItem("me-acct")}catch(e){}start();msg($("l-msg"),err.message,false)}}
 }
@@ -1076,6 +1218,7 @@ function renderHome(){
   const d=today(),mine=data.filter(r=>r.by===acct.name);let i=0,o=0;
   mine.filter(r=>r.date===d).forEach(r=>{const a=num(r.shown??r.amount);if(r.type==="in")i+=a;else if(r.type!=="stock")o+=a});
   const biz=acct.perm.totals&&homeBiz&&homeBiz.d===d;
+  $("h-metrics").hidden=$("h-lbl").hidden=!acct.perm.totals;          // staff never see totals
   $("h-lbl").textContent=biz?"Whole business today":"Your entries today";
   $("h-in-l").textContent=biz?"Earnings":"Money in";$("h-out-l").textContent=biz?"Spending":"Money out";
   $("h-in").textContent=fmt(biz?homeBiz.in:i);$("h-out").textContent=fmt(biz?homeBiz.out:o);
