@@ -1,6 +1,6 @@
 // Money Entry offline file (iPhone home-screen app). Keeps the app on the phone so it opens without internet.
 // Entries and the sheet connection are not touched here: they go straight to Google.
-const CACHE = 'money-entry-v20';
+const CACHE = 'money-entry-v21';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

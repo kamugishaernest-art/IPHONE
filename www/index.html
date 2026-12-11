@@ -223,8 +223,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <select id="in-kind"></select>
       <div id="in-desc-box" hidden><label for="in-desc" id="in-desc-label">Description (what is this money?)</label><input id="in-desc" autocomplete="off"></div>
       <div id="sale-box">
-        <label id="sale-l">What did this sale use?</label>
-        <div class="chips" id="in-sale" data-none role="group" aria-labelledby="sale-l"><button type="button">Stock</button><button type="button">Outsourced</button><button type="button">Bought for resale</button><button type="button">Service only</button><button type="button">Mixed</button></div>
+        <label id="sale-l">What did this sale use? <span style="font-weight:400">(tap all that apply)</span></label>
+        <div class="chips" id="in-sale" data-multi role="group" aria-labelledby="sale-l"><button type="button" aria-pressed="false">Stock</button><button type="button" aria-pressed="false">Outsourced</button><button type="button" aria-pressed="false">Bought for resale</button><button type="button" aria-pressed="false">Service</button></div>
         <p class="hint" id="sale-help"></p>
         <div class="changebox" id="use-box" hidden>
           <div id="uses"></div>
@@ -244,7 +244,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
           <div class="chips" id="buy-pay" role="group" aria-labelledby="buy-pay-l"><button type="button">Paid now – cash</button><button type="button">Paid now – MoMo</button><button type="button">Not paid yet – we owe them</button><button type="button">Already in Money out</button></div>
           <p class="due" id="buy-margin"></p>
         </div>
-        <div id="sale-desc-box" hidden><label for="sale-desc" id="sale-desc-l">Describe the service</label><input id="sale-desc" autocomplete="off" placeholder="e.g. design and typing of a 20-page report"></div>
+        <div id="nostock-box" class="changebox" hidden>
+          <label id="nostock-l">No stock used because…</label>
+          <div class="chips" id="nostock" data-none role="group" aria-labelledby="nostock-l"><button type="button">Client brought the materials</button><button type="button">Service only – no materials</button><button type="button">The outsourced printer supplied them</button><button type="button">Bought ready-made for resale</button><button type="button">Other</button></div>
+          <div id="nostock-other-box" hidden><label for="nostock-other">Say why</label><input id="nostock-other" autocomplete="off"></div>
+        </div>
+        <div id="sale-desc-box" hidden><label for="sale-desc" id="sale-desc-l">Purpose – what was the job?</label><input id="sale-desc" autocomplete="off" placeholder="e.g. 200 A5 flyers for Kawolo intake"></div>
       </div>
       <div class="kv hint" id="split"></div>
     </div>
@@ -358,6 +363,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <h2>In stock</h2>
   <p class="hint" style="margin-top:-4px">Bought minus used and spoiled. It never goes below zero: red means out of stock or running low.</p>
   <div class="card"><div class="kv" id="stock-list"><span class="hint">Loading…</span></div></div>
+  <div class="card" id="stock-wait" hidden></div>
+  <p class="hint">Bond paper is counted in sheets (1 ream = 500). Art paper: 1 packet = 250 sheets. Artboard and sticker paper: 1 packet = 100 sheets. Buying in reams or packets and using in sheets is the same item.</p>
   <div id="life-box"><h2>How long things last</h2>
   <p class="hint" style="margin-top:-4px">Toner, ink, drums and spare parts, per machine, from one purchase to the next.</p>
   <div class="card"><div id="life-list"><span class="hint">Loading…</span></div></div></div>
@@ -426,7 +433,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <!-- CHECK (admins, from Today) -->
 <section id="v-fixes" hidden>
   <button type="button" class="back" data-back>‹ Today</button>
-  <p class="hint">What Brian, Toby and the others entered in the last 48 hours. Approve the right ones, or tap Fix. Each one leaves this list once approved, or after 48 hours (it stays in the sheet).</p>
+  <p class="hint">What Brian, Toby and the others entered in the last 48 hours. Approve the right ones, or tap Fix. Approved and fixed entries leave the list (they stay in the sheet); others leave after 48 hours. Stock in and stock counts by staff stay here until a second person approves them – nobody approves their own. When two people logged the same event, keep one and the copy is cancelled.</p>
   <button class="btn ghost" id="fix-refresh" style="margin-top:8px">Refresh</button>
   <p class="msg" id="r-msg" role="status"></p>
   <button class="btn" id="r-all" hidden></button>
@@ -567,8 +574,12 @@ matFit("s-type","s-size","s-unit","s-qty");
 function roleLists(admin){const k=$("in-kind").value,l=$("out-line").value,K=admin?KINDS_ADMIN:KINDS_USER,O=admin?Object.keys(LINES):OUT_USER;opts($("in-kind"),K);$("in-kind").value=K.includes(k)?k:K[0];opts($("out-line"),O);$("out-line").value=O.includes(l)?l:"Job materials";hints()}
 const now=new Date();$("month").value=now.getFullYear()+"-"+pad(now.getMonth()+1);
 const chipDefault=c=>c.querySelector("[data-default]")||(c.hasAttribute("data-none")?null:c.children[0]);
-function chips(id){const c=$(id);const set=(v,first)=>{c.dataset.v=v;[...c.children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===v));if(!first)hints()};[...c.children].forEach(b=>b.onclick=()=>set(b.textContent));const d=chipDefault(c);set(d?d.textContent:"",true);return()=>c.dataset.v||""}
-const inHow=chips("in-how"),outHow=chips("out-how"),outFrom=chips("out-from"),inChange=chips("in-change"),sWhat=chips("s-what"),inSale=chips("in-sale"),osPay=chips("os-pay"),buyPay=chips("buy-pay");
+function chips(id){const c=$(id);
+  if(c.hasAttribute("data-multi")){[...c.children].forEach(b=>b.onclick=()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");hints()});   // several can be on
+    return()=>[...c.children].filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.textContent)}
+  const set=(v,first)=>{c.dataset.v=v;[...c.children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===v));if(!first)hints()};[...c.children].forEach(b=>b.onclick=()=>set(b.textContent));const d=chipDefault(c);set(d?d.textContent:"",true);return()=>c.dataset.v||""}
+const inHow=chips("in-how"),outHow=chips("out-how"),outFrom=chips("out-from"),inChange=chips("in-change"),sWhat=chips("s-what"),inSale=chips("in-sale"),osPay=chips("os-pay"),buyPay=chips("buy-pay"),noStock=chips("nostock");
+const noStockText=()=>noStock()==="Other"?val("nostock-other"):noStock();
 const OS_PAY={"Not paid yet – we owe them":"owe","Paid now – cash":"Cash","Paid now – MoMo":"MoMo","Already in Money out":"recorded"};
 /* ---- a sale: which stock it used (picked from what is really on the shelf) ---- */
 const sKey=i=>[i.material,i.size||"",i.unit||""].join("|");
@@ -658,11 +669,12 @@ function hints(){
   $("out-to-label").textContent=ok===1?"Who do we owe?":ok===2?"Who has the change?":"Paid to";
   const sp=num($("amt").value),gv=num($("out-given").value);
   $("back-text").textContent=!sp||!gv?"Type the amount spent above and the money given out.":gv>sp?"Change to come back: "+fmt(gv-sp)+" UGX":"Money given must be more than the amount spent.";
-  {const sk=$("in-kind").value,depo=k==="depWork"||k==="depInstr",on=(sk==="Client payment"||/^Extra income/.test(sk))&&!depo,sv=inSale();
-   $("sale-box").hidden=!on;$("use-box").hidden=!on||!(sv==="Stock"||sv==="Mixed");$("os-box").hidden=!on||!(sv==="Outsourced"||sv==="Mixed");$("buy-box").hidden=!on||!(sv==="Bought for resale"||sv==="Mixed");
-   $("sale-desc-box").hidden=!on||!sv;$("sale-desc-l").textContent=sv==="Service only"?"Describe the service":"What was the job? (optional)";
+  {const sk=$("in-kind").value,depo=k==="depWork"||k==="depInstr",on=(sk==="Client payment"||/^Extra income/.test(sk))&&!depo,SV=inSale(),has=x=>SV.includes(x);
+   $("sale-box").hidden=!on;$("use-box").hidden=!on||!has("Stock");$("os-box").hidden=!on||!has("Outsourced");$("buy-box").hidden=!on||!has("Bought for resale");
+   $("nostock-box").hidden=!on||!SV.length||has("Stock");$("nostock-other-box").hidden=noStock()!=="Other";
+   $("sale-desc-box").hidden=!on;$("sale-desc-l").textContent=has("Service")&&SV.length===1?"Purpose – describe the service":"Purpose – what was the job?";
    {const bc=num($("buy-cost").value),sa=ip.amount||ip.typed;$("buy-margin").textContent=bc&&sa?"Sold for "+fmt(sa)+", bought for "+fmt(bc)+" – difference "+fmt(sa-bc):"";$("buy-margin").className="due"+(bc&&sa<bc?" owed":"")}
-   $("sale-help").textContent=!sv?"Choose one, so every sale shows where the goods or work came from.":{"Stock":"The stock used comes off the stock list. Only what is in stock can be chosen.","Outsourced":"Who did the work and what they charge. Their charge goes into Money out, linked to this sale.","Bought for resale":"Bought from a shop and sold on. What we paid goes into Money out, and the difference shows as the margin.","Service only":"No materials or outside work – design, typing, consultancy and similar. Describe the service.","Mixed":"Fill in what applies: stock used, outsourced work, goods bought for resale."}[sv];
+   $("sale-help").textContent=!SV.length?"Tap every source this sale used – for example Stock and Outsourced and Service on one job.":SV.map(x=>({"Stock":"Stock: comes off the stock list (only what is in stock).","Outsourced":"Outsourced: their charge goes into Money out, linked to this sale.","Bought for resale":"Bought for resale: what we paid goes into Money out; the difference shows as the margin.","Service":"Service: design, typing, consultancy and similar work."})[x]).join(" ");
    $("use-warn").textContent=$("use-box").hidden?"":(()=>{const U=readUses();return U.some(u=>u.item&&u.qty)?useProblem(U.filter(u=>u.item&&u.qty)):""})()}
   if(kind==="out")commitOpts();
   $("split").innerHTML=(a&&acct&&acct.perm.totals&&$("in-kind").value==="Client payment")?[["Adds to tax pot owed (15%)",a*S.tax],["Adds to savings owed (25%)",a*S.save]].map(r=>"<span>"+r[0]+"</span><b>"+fmt(r[1])+"</b>").join("")+'<span style="grid-column:1/-1;font-size:12px">Owed until set aside with an entry.</span>':"";
@@ -720,17 +732,16 @@ $("f").addEventListener("submit",e=>{
     if((ip.k==="kind"||ip.k==="earlier")&&!ip.ret)return msg($("msg"),ip.k==="kind"?"Write what we got in return.":"Write when and how they paid.",false);
     if(!$("in-how-box").hidden&&inHow()==="Mixed"&&mixSum("in")!==ip.amount)return msg($("msg"),"The cash, MoMo and bank parts must add up to "+fmt(ip.amount)+".",false);
     if(($("in-kind").value==="Other"||/^Extra income/.test($("in-kind").value))&&!val("in-desc"))return msg($("msg"),/^Extra/.test($("in-kind").value)?"Write what the work was.":"Write a description for this money.",false);
-    if(!$("sale-box").hidden){const sv=inSale(),U=readUses(),st=sv==="Stock"||sv==="Mixed",os=sv==="Outsourced"||(sv==="Mixed"&&(val("os-to")||num($("os-cost").value)));
-      if(!sv)return msg($("msg"),"Choose what this sale used: stock, outsourced, service only or mixed.",false);
-      if(sv==="Stock"&&!U.length)return msg($("msg"),"Choose the stock this sale used.",false);
-      if(st&&U.length){const pr=useProblem(U);if(pr)return msg($("msg"),pr,false)}
-      if(os&&!val("os-to"))return msg($("msg"),"Write who did the outsourced work.",false);
-      if(os&&!num($("os-cost").value))return msg($("msg"),"Type what the outsourced work costs.",false);
-      const by=sv==="Bought for resale"||(sv==="Mixed"&&(val("buy-item")||num($("buy-cost").value)));
-      if(by&&!val("buy-item"))return msg($("msg"),"Write what was bought to sell on.",false);
-      if(by&&!num($("buy-cost").value))return msg($("msg"),"Type what we paid for it.",false);
-      if(sv==="Service only"&&!val("sale-desc"))return msg($("msg"),"Describe the service.",false);
-      if(sv==="Mixed"&&!U.length&&!os&&!by)return msg($("msg"),"For Mixed, add the stock used, the outsourced work or the goods bought.",false)}
+    if(!$("sale-box").hidden){const SV=inSale(),has=x=>SV.includes(x),U=readUses();
+      if(!SV.length)return msg($("msg"),"Tap what this sale used: stock, outsourced, bought for resale, service – as many as apply.",false);
+      if(has("Stock")&&!U.length)return msg($("msg"),"Choose the stock this sale used.",false);
+      if(has("Stock")){const pr=useProblem(U);if(pr)return msg($("msg"),pr,false)}
+      if(!has("Stock")&&!noStockText())return msg($("msg"),"Say why no stock was used (for example, the client brought the materials).",false);
+      if(has("Outsourced")&&!val("os-to"))return msg($("msg"),"Write who did the outsourced work.",false);
+      if(has("Outsourced")&&!num($("os-cost").value))return msg($("msg"),"Type what the outsourced work costs.",false);
+      if(has("Bought for resale")&&!val("buy-item"))return msg($("msg"),"Write what was bought to sell on.",false);
+      if(has("Bought for resale")&&!num($("buy-cost").value))return msg($("msg"),"Type what we paid for it.",false);
+      if(!val("sale-desc"))return msg($("msg"),"Write the purpose – what the job was.",false)}
   }
   const given=num($("out-given").value);
   if(kind==="out"){
@@ -763,10 +774,10 @@ $("f").addEventListener("submit",e=>{
       desc:[($("in-kind").value==="Other"||/^Extra income/.test($("in-kind").value))?val("in-desc"):"",ip.k==="earlier"?"Paid earlier: "+ip.ret:""].filter(Boolean).join(" · "),payType:PAY[ip.k],price:ip.price,jobStatus:ip.job,inReturn:ip.k==="kind"?ip.ret:""};
     if(ip.k==="notexact"){r.gave=num($("in-gave").value);r.change=ip.change;r.changeStatus=ip.change?(inChange()==="Given now"?"Given":"Owed"):""}
     r.balance=ip.balance;
-    if(!$("sale-box").hidden){const sv=inSale(),U=readUses();r.saleType=sv;
-      if(sv==="Stock"||sv==="Mixed")r.uses=U.map(u=>({material:u.item.material,size:u.item.size||"",unit:u.item.unit||"",qty:u.qty}));
-      if((sv==="Outsourced"||sv==="Mixed")&&val("os-to")){r.osTo=val("os-to");r.osCost=num($("os-cost").value);r.osPay=OS_PAY[osPay()]||"owe"}
-      if((sv==="Bought for resale"||sv==="Mixed")&&val("buy-item")){r.buyItem=val("buy-item");r.buyFrom=val("buy-from");r.buyCost=num($("buy-cost").value);r.buyPay=OS_PAY[buyPay()]||"Cash"}
+    if(!$("sale-box").hidden){const SV=inSale(),has=x=>SV.includes(x),U=readUses();r.saleType=SV.join(" + ");r.sources=true;
+      if(has("Stock"))r.uses=U.map(u=>({material:u.item.material,size:u.item.size||"",unit:u.item.unit||"",qty:u.qty}));else r.noStock=noStockText();
+      if(has("Outsourced")&&val("os-to")){r.osTo=val("os-to");r.osCost=num($("os-cost").value);r.osPay=OS_PAY[osPay()]||"owe"}
+      if(has("Bought for resale")&&val("buy-item")){r.buyItem=val("buy-item");r.buyFrom=val("buy-from");r.buyCost=num($("buy-cost").value);r.buyPay=OS_PAY[buyPay()]||"Cash"}
       if(val("sale-desc"))r.desc=[r.desc,val("sale-desc")].filter(Boolean).join(" · ")}
     if(r.how==="Mixed"){const m=mixParts("in");r.cashPart=m.cash;r.momoPart=m.momo;r.bankPart=m.bank}
   }
@@ -797,7 +808,8 @@ function resetForm(){
   document.querySelectorAll("#f input").forEach(i=>{if(i.type==="checkbox")i.checked=false;else i.value=""});
   document.querySelectorAll("#f select").forEach(s=>{s.selectedIndex=0});
   if([...$("out-line").options].some(o=>o.value==="Job materials"))$("out-line").value="Job materials";
-  document.querySelectorAll("#f .chips").forEach(c=>{if(!c.children.length)return;const f=chipDefault(c);c.dataset.v=f?f.textContent:"";[...c.children].forEach(b=>b.setAttribute("aria-pressed",b===f))});
+  document.querySelectorAll("#f .chips[data-multi]").forEach(c=>[...c.children].forEach(b=>b.setAttribute("aria-pressed","false")));
+  document.querySelectorAll("#f .chips:not([data-multi])").forEach(c=>{if(!c.children.length)return;const f=chipDefault(c);c.dataset.v=f?f.textContent:"";[...c.children].forEach(b=>b.setAttribute("aria-pressed",b===f))});
   itemRows().slice(1).forEach(r=>r.remove());$("uses").innerHTML="";addUse();
   ["m-size","s-size"].forEach(id=>delete $(id).dataset.mat);
   sValTouched=false;setPhoto("");$("more").open=false;hints();
@@ -848,8 +860,8 @@ async function sync(){
     q.forEach(r=>{if(cur.length>=40||(r.photo&&ph>=3)){parts.push(cur);cur=[];ph=0}cur.push(r);if(r.photo)ph++});if(cur.length)parts.push(cur);
     for(const part of parts){
       const j=await api({action:"save",user:acct.name,pin:acct.pin,entries:part});
-      const ok=new Set(j.saved||[]),bad={};(j.refused||[]).forEach(x=>bad[x.id]=x.why);
-      part.forEach(r=>{if(ok.has(r.id)){r.status="sent";if(r.photo){delete r.photo;r.hasPhoto=1}}else if(bad[r.id]){r.status="refused";r.why=bad[r.id]}});
+      const ok=new Set(j.saved||[]),bad={},dup={};(j.refused||[]).forEach(x=>{bad[x.id]=x.why;if(x.dup)dup[x.id]=1});
+      part.forEach(r=>{if(ok.has(r.id)){r.status="sent";if(r.photo){delete r.photo;r.hasPhoto=1}}else if(bad[r.id]){r.status="refused";r.why=bad[r.id];r.dup=!!dup[r.id]}});
       store();
     }
     msg($("s-msg"),"All sent.",true);
@@ -874,7 +886,7 @@ function renderMine(){
   const mine=data.filter(r=>r.by===acct.name).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.id.localeCompare(a.id));
   const w=mine.filter(r=>r.status==="waiting").length;
   $("queue").textContent=w?w+" entr"+(w===1?"y is":"ies are")+" waiting to send.":"Everything is in the shared sheet.";
-  const li=r=>{const t=r.type==="stock"?"Stock · "+r.what+" · "+r.material+(r.size?" "+r.size:""):r.type==="in"?"In · "+(r.client||r.kind):r.type==="out"?"Out · "+r.line+(r.material?" ("+r.material+")":r.part?" ("+r.part+")":""):"Petty · "+r.line;const st=r.status==="sent"?"sent":r.status==="refused"?"NOT ACCEPTED: "+(r.why||""):"waiting";return "<li><span>"+esc(t)+"</span><span class=a>"+(r.type==="stock"?esc(r.qty+" "+(r.unit||"")):fmt(r.shown??r.amount))+"</span><span class=d>"+esc((r.at||r.date)+" · "+st)+"</span>"+(r.status!=="sent"?"<button class=x data-del='"+esc(r.id)+"'>Delete</button>":r.corr?"<span class=d style='text-align:right'>"+esc(r.corr)+"</span>":r.type==="stock"?"<span></span>":"<button class=fix data-fix='"+esc(r.id)+"'>"+(acct.perm.totals?"Fix":"Report a mistake")+"</button>")+"</li>"};
+  const li=r=>{const t=r.type==="stock"?"Stock · "+r.what+" · "+r.material+(r.size?" "+r.size:""):r.type==="in"?"In · "+(r.client||r.kind):r.type==="out"?"Out · "+r.line+(r.material?" ("+r.material+")":r.part?" ("+r.part+")":""):"Petty · "+r.line;const st=r.status==="sent"?"sent":r.status==="refused"?"NOT ACCEPTED: "+(r.why||""):"waiting";return "<li><span>"+esc(t)+"</span><span class=a>"+(r.type==="stock"?esc(r.qty+" "+(r.unit||"")):fmt(r.shown??r.amount))+"</span><span class=d>"+esc((r.at||r.date)+" · "+st)+"</span>"+(r.dup&&r.status==="refused"?"<button class=x data-nd='"+esc(r.id)+"'>Not the same – send</button>":"")+(r.status!=="sent"?"<button class=x data-del='"+esc(r.id)+"'>Delete</button>":r.corr?"<span class=d style='text-align:right'>"+esc(r.corr)+"</span>":r.type==="stock"?"<span></span>":"<button class=fix data-fix='"+esc(r.id)+"'>"+(acct.perm.totals?"Fix":"Report a mistake")+"</button>")+"</li>"};
   /* weekly folders: this week open, older weeks folded away */
   const wk=d=>{const t=new Date(d+"T12:00"),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(t.getDay()+6)%7);return ymd(m)};
   const nowWk=wk(ymd(new Date())),short=d=>new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
@@ -889,6 +901,9 @@ function renderMine(){
       :'<details class="wk"><summary><b>📁 '+title+'</b><span class="d">'+esc(sum(L))+'</span></summary><ul class="list">'+L.map(li).join("")+'</ul></details>'});
   $("list").innerHTML=h||'<p class="hint" style="margin:0">No entries yet.</p>';
   $("list").querySelectorAll("[data-fix]").forEach(b=>b.onclick=()=>openFix(data.find(r=>r.id===b.dataset.fix)));
+  $("list").querySelectorAll("[data-nd]").forEach(b=>b.onclick=()=>{const r=data.find(x=>x.id===b.dataset.nd);if(!r)return;   // a real second event, not a double entry
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Sure it is a different one? Tap again";return}
+    r.notDup=true;r.status="waiting";delete r.why;delete r.dup;store();renderMine();badge();sync()});
   $("list").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(b.dataset.sure){data=data.filter(r=>r.id!==b.dataset.del);store();renderMine();badge()}else{b.dataset.sure=1;b.textContent="Tap again to delete"}});
   // keep the phone tidy: drop sent entries older than 90 days
   const cut=new Date(Date.now()-90*864e5).toISOString().slice(0,10);
@@ -974,29 +989,48 @@ async function loadReview(quiet,force){
   catch(err){if(!quiet)msg($("r-msg"),err.server?err.message:"No internet.",false)}
   fixBadge();renderReview();
 }
-async function approveIds(ids,btn){
-  btn.disabled=true;
-  try{const j=await api({action:"approve",user:acct.name,pin:acct.pin,ids});
-    reviewList=reviewList.filter(r=>!ids.includes(r.id));loadAlerts();msg($("r-msg"),ids.length>1?j.done+" entries approved.":"Approved.",true);fixBadge();renderReview()}
+async function approveIds(ids,btn,drop){
+  btn.disabled=true;drop=drop||[];
+  const mine=reviewList.filter(r=>ids.includes(r.id)&&String(r.by).toLowerCase()===acct.name.toLowerCase()).map(r=>r.id);
+  if(mine.length&&mine.length===ids.length){btn.disabled=false;return msg($("r-msg"),"You can't approve your own entry. The other admin has to check it.",false)}
+  try{const j=await api({action:"approve",user:acct.name,pin:acct.pin,ids,drop});
+    const gone=ids.filter(i=>!mine.includes(i)).concat(drop);   // approved or cancelled as a copy: off the list
+    reviewList=reviewList.filter(r=>!gone.includes(r.id));loadAlerts();
+    msg($("r-msg"),(j.done>1?j.done+" entries approved.":"Approved.")+(j.dropped?" "+j.dropped+" copy cancelled – it stays one transaction.":"")+(j.own?" "+j.own+" of yours left for the other admin.":""),true);fixBadge();renderReview()}
   catch(err){msg($("r-msg"),err.server?err.message:"No internet – try again.",false);btn.disabled=false}
 }
 function renderReview(){
   const box=$("review"),all=$("r-all");
-  all.hidden=reviewList.length<2;all.textContent="✓ Approve all "+reviewList.length;delete all.dataset.sure;
+  const safe=reviewList.filter(r=>!(r.same&&r.same.length)&&String(r.by).toLowerCase()!==acct.name.toLowerCase());   // duplicates and your own entries are decided one by one
+  all.hidden=safe.length<2;all.textContent="✓ Approve all "+safe.length+(safe.length<reviewList.length?" (not the possible duplicates)":"");delete all.dataset.sure;
   if(!reviewList.length){box.innerHTML='<p class="hint" style="margin:0">Nothing new to check.</p>';return}
   box.innerHTML=reviewList.map(()=>'<div class="fixcard"><div class="kv"><span class="w"></span><b class="m"></b></div><div class="hint d"></div><p class="n" style="margin:6px 0;color:var(--bad)" hidden></p><div class="row2"><button class="btn ok">Approve</button><button class="btn ghost fx">Fix</button></div></div>').join("");
   reviewList.forEach((r,i)=>{
     const c=box.children[i];
     c.querySelector(".w").textContent=r.what;
     c.querySelector(".m").textContent=fmt(r.amount);
-    c.querySelector(".d").textContent=r.by+" · "+r.at+(r.job?" · job "+r.job:"")+(r.details?" · "+r.details:"")+" · leaves the list in "+r.left+"h";
+    c.querySelector(".d").textContent=r.by+" · "+r.at+(r.job?" · job "+r.job:"")+(r.details?" · "+r.details:"")+(r.stock?" · stock waits until a second person approves it":" · leaves the list in "+r.left+"h");
     if(r.corr){const n=c.querySelector(".n");n.hidden=false;n.textContent=r.corr}
-    c.querySelector(".ok").onclick=e=>approveIds([r.id],e.target);
+    const own=String(r.by).toLowerCase()===acct.name.toLowerCase();
+    if(own){const ok=c.querySelector(".ok");ok.disabled=true;ok.textContent="Yours – the other admin approves"}
+    else c.querySelector(".ok").onclick=e=>approveIds([r.id],e.target);
+    if(r.same&&r.same.length){                                   // the same event entered by someone else
+      const n=document.createElement("p");n.className="warn";n.style.margin="6px 0";
+      n.textContent="Looks like the same as "+r.same.map(x=>x.by+"'s entry ("+x.at+(x.ok?", already approved":"")+")").join(" and ")+".";
+      c.querySelector(".row2").before(n);
+      const k=document.createElement("button");k.className="btn alt";k.style.marginTop="6px";k.textContent="Same event – keep one, cancel the copy";
+      const both=document.createElement("button");both.className="btn ghost";both.style.marginTop="6px";both.textContent="Different events – keep both";
+      k.onclick=e=>{const keepOk=r.same.find(x=>x.ok);   // keep the one already approved if there is one
+        if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Tap again: keep "+(keepOk?keepOk.by+"'s":"this")+" entry, cancel the other";return}
+        keepOk?approveIds([keepOk.id],e.target,[r.id]):approveIds([r.id],e.target,r.same.filter(x=>!x.ok).map(x=>x.id))};
+      both.onclick=e=>approveIds([r.id].concat(r.same.filter(x=>!x.ok).map(x=>x.id)),e.target);
+      if(!own){c.appendChild(k);c.appendChild(both)}}
     if(r.type==="stock"){c.querySelector(".fx").remove();c.querySelector(".row2").style.gridTemplateColumns="1fr"}
     else c.querySelector(".fx").onclick=()=>openFix(Object.assign({},r,{at:r.at,after:()=>loadReview(true,true)}));
   });
 }
-$("r-all").onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to approve all "+reviewList.length;return}approveIds(reviewList.map(r=>r.id),b)};
+$("r-all").onclick=e=>{const b=e.target,ids=reviewList.filter(r=>!(r.same&&r.same.length)&&String(r.by).toLowerCase()!==acct.name.toLowerCase()).map(r=>r.id);
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to approve all "+ids.length;return}approveIds(ids,b)};
 function renderFixes(){
   const box=$("fixes");
   if(!fixList.length){box.innerHTML='<p class="hint" style="margin:0">No correction requests waiting.</p>';return}
@@ -1035,8 +1069,10 @@ async function loadStock(quiet,force){
 function renderStock(){
   const it=stockData.items||[],L=stockData.lasting||[];
   document.querySelectorAll(".u-item").forEach(pickOpts);pickOpts($("s-pick"));
+  {const W=stockData.waiting||[],box=$("stock-wait");if(box){box.hidden=!W.length;   // stock in / counts by staff: not counted until a second person approves
+    box.innerHTML=W.length?'<p class="lbl2" style="margin:0 0 4px">Waiting for approval – not counted yet</p><ul class="list">'+W.map(w=>"<li><span>"+esc(w.what+" · "+w.material+(w.size?" "+w.size:""))+"</span><span class=a>"+esc(w.qty+" "+(w.unit||""))+"</span><span class=d>"+esc(w.date+" · by "+w.by)+"</span></li>").join("")+"</ul>":""}}
   $("stock-list").innerHTML=it.length?it.map(()=>"<span></span><b></b>").join(""):'<span class="hint">Nothing yet. Materials appear here when they are bought under Money out → Job materials.</span>';
-  it.forEach((x,i)=>{const a=$("stock-list").children[i*2],b=$("stock-list").children[i*2+1];a.textContent=x.material+(x.size?" "+x.size:"")+(x.lastBought?" · last bought "+x.lastBought:"")+(x.over?" · "+x.over+" used beyond stock – count the shelf":"");b.textContent=x.out||x.qty<=0?"OUT OF STOCK":(Math.round(x.qty*100)/100)+" "+(x.unit||"")+(x.low?" – LOW":"");if(x.low){a.style.color=b.style.color="var(--bad)"}});
+  it.forEach((x,i)=>{const a=$("stock-list").children[i*2],b=$("stock-list").children[i*2+1];a.textContent=x.material+(x.size?" "+x.size:"")+(x.lastBought?" · last bought "+x.lastBought:"")+(x.over?" · "+x.over+" used beyond stock – count the shelf":"");b.textContent=(x.out||x.qty<=0?"OUT OF STOCK":(Math.round(x.qty*100)/100)+" "+(x.unit||"")+(x.packs?" ("+x.packs+")":"")+(x.low?" – LOW":""))+(x.waiting?" · +"+x.waiting+" waiting":"");if(x.low){a.style.color=b.style.color="var(--bad)"}});
   $("life-list").innerHTML=L.length?L.map(()=>'<div class="fixcard"><b class="t"></b><div class="hint d"></div></div>').join(""):'<span class="hint">Shows after the same toner, drum, ink or spare part is bought twice for a machine.</span>';
   L.forEach((x,i)=>{const c=$("life-list").children[i];c.querySelector(".t").textContent=x.item+" – "+(x.machine||"no machine");
     c.querySelector(".d").textContent=(x.lastLasted!=null?"Last one lasted "+x.lastLasted+" days"+(x.times>2?" (average "+x.average+" days)":"")+". ":"Bought once so far. ")+"Current one: "+x.currentDays+" days since "+x.lastDate+"."});
@@ -1115,9 +1151,11 @@ function owedCard(o){
     c.querySelector(".kv").after(L);const n=document.createElement("p");n.className="hint";n.style.margin="0";n.textContent=o.what;L.after(n)}
   c.querySelector(".d").textContent=(o.computed?o.date?"since "+o.date:"":o.date+" · entered by "+o.by)+(o.days>2?" · "+o.days+" days":"");
   if(o.days>2||o.computed)c.querySelector(".d").style.color="var(--bad)";
-  const H={in:["Cash","MoMo","Bank / EFT"],out:["Cash","MoMo","Bank"],bank:["Cash deposit","MoMo sweep"]}[k[3]];let how=H?H[0]:"Cash";
-  if(H){c.querySelector(".pay").hidden=false;c.querySelector(".pay label").textContent=o.kind==="balance"?"How did they pay?":o.kind==="unbanked"?"How was it banked?":"How did we pay?";
-    const ch=c.querySelector(".chips");ch.innerHTML=H.map((x,i)=>'<button type="button" aria-pressed="'+(i===0)+'">'+esc(x)+'</button>').join("");
+  /* where the money came from (or went into): nothing is preselected, so it is always said */
+  const H={in:["Cash at hand","Mobile money","Bank"],out:["Cash at hand","Mobile money","Bank"],bank:["Cash deposit","MoMo sweep"]}[k[3]];let how="";
+  const HOW={"Cash at hand":"Cash","Mobile money":"MoMo","Bank":k[3]==="in"?"Bank / EFT":"Bank","Cash deposit":"Cash","MoMo sweep":"MoMo"};
+  if(H){c.querySelector(".pay").hidden=false;c.querySelector(".pay label").textContent=o.kind==="balance"?"Received into":o.kind==="unbanked"?"How was it banked?":"Paid from";
+    const ch=c.querySelector(".chips");ch.innerHTML=H.map(x=>'<button type="button" aria-pressed="false">'+esc(x)+'</button>').join("");
     [...ch.children].forEach(x=>x.onclick=()=>{how=x.textContent;[...ch.children].forEach(y=>y.setAttribute("aria-pressed",y===x))})}
   const paid=()=>money?Math.min(num(pa.value)||o.amount,o.amount):o.amount,isPart=()=>money&&paid()<o.amount;
   const label=()=>{btn.textContent=isPart()?"✓ Record part":"✓ "+k[2];delete btn.dataset.sure;
@@ -1126,9 +1164,10 @@ function owedCard(o){
   label();
   btn.onclick=async()=>{
     if(money&&!(num(pa.value)>0))return msg($("o-msg"),"Type the amount.",false);
+    if(H&&!how)return msg($("o-msg"),k[3]==="in"?"Say where the money was received: cash at hand, mobile money or bank.":k[3]==="bank"?"Say how it was banked.":"Say where the money came from: cash at hand, mobile money or bank.",false);
     if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent="Tap again to confirm "+fmt(paid());return}
     btn.disabled=true;
-    const amount=paid(),ref=btn.dataset.ref||(btn.dataset.ref=Date.now().toString(36)),h=how==="Cash deposit"?"Cash":how==="MoMo sweep"?"MoMo":how;
+    const amount=paid(),ref=btn.dataset.ref||(btn.dataset.ref=Date.now().toString(36)),h=HOW[how]||how;
     try{const j=await api({action:"settle",user:acct.name,pin:acct.pin,id:o.id,kind:o.kind,how:h,amount,ref});
       const left=j.left!=null?j.left:o.amount-amount,tail=left>0?" "+fmt(left)+" still pending.":"";
       msg($("o-msg"),o.kind==="balance"?fmt(j.added||amount)+" recorded as money in."+tail:o.computed||o.kind==="supplier"?fmt(j.added||amount)+" recorded as money out."+tail:o.kind==="instr"?"Instructions received – the job is now under work to deliver.":left>0?"Part recorded: "+fmt(amount)+"."+tail:"Done – removed from the list.",true);
@@ -1146,35 +1185,37 @@ async function loadRecon(force){
   try{recon=(await api({action:"recon",user:acct.name,pin:acct.pin})).recon;keep("me-recon",recon);$("rc-msg").textContent=""}catch(err){msg($("rc-msg"),err.server?err.message:"No internet.",false)}
   setBadge("recon-badge",recon.payments.length+recon.sales.length);renderRecon();
 }
-const SRC=["Stock","Outsourced","Bought for resale","Service only"];
+const SRC=["Stock","Outsourced","Bought for resale","Service"];
 function renderRecon(){
   const S=$("rc-sales"),P=$("rc-pays");
   S.innerHTML=recon.sales.length?"":'<div class="card"><p class="hint" style="margin:0">Every sale shows its source.</p></div>';
   recon.sales.forEach(x=>{const c=document.createElement("div");c.className="card";
-    c.innerHTML='<div class="kv"><b class="t" style="text-align:left"></b><b class="m"></b></div><div class="hint d"></div><label>Where did it come from?</label><div class="chips src">'+SRC.map(t=>'<button type="button" aria-pressed="false">'+esc(t)+'</button>').join("")+'</div>'+
+    c.innerHTML='<div class="kv"><b class="t" style="text-align:left"></b><b class="m"></b></div><div class="hint d"></div><label>Where did it come from? (tap all that apply)</label><div class="chips src">'+SRC.map(t=>'<button type="button" aria-pressed="false">'+esc(t)+'</button>').join("")+'</div>'+
       '<div class="sx" data-s="Stock" hidden><div class="ru"></div><button type="button" class="btn add ra">+ Add stock used</button></div>'+
       '<div class="sx" data-s="Outsourced" hidden><label>Outsourced to</label><input class="ot"><label>Their charge (UGX)</label><input class="oc amt" inputmode="numeric"><label>Their charge is</label><div class="chips op"></div></div>'+
       '<div class="sx" data-s="Bought for resale" hidden><label>What was bought</label><input class="bi"><label>Bought from (shop)</label><input class="bf"><label>What we paid (UGX)</label><input class="bc amt" inputmode="numeric"><label>Paid</label><div class="chips bp"></div></div>'+
-      '<label class="dl">Description</label><input class="de" autocomplete="off"><button class="btn sv">Save</button>';
+      '<div class="nsx"><label>No stock used because…</label><input class="ns" autocomplete="off" placeholder="e.g. the client brought the materials"></div><label class="dl">Purpose – what was the job?</label><input class="de" autocomplete="off"><button class="btn sv">Save</button>';
     c.querySelector(".t").textContent=(x.client||"No client")+(x.job?" · job "+x.job:"");c.querySelector(".m").textContent=fmt(x.amount);
     c.querySelector(".d").textContent=x.date+" · entered by "+x.by+(x.desc?" · "+x.desc:"");
-    let src="",op="Already in Money out",bp="Already in Money out";
+    let src=[],op="Already in Money out",bp="Already in Money out";
     const mk=(el,list,cur,setv)=>{el.innerHTML=list.map(t=>'<button type="button" aria-pressed="'+(t===cur)+'">'+esc(t)+'</button>').join("");[...el.children].forEach(b=>b.onclick=()=>{setv(b.textContent);[...el.children].forEach(y=>y.setAttribute("aria-pressed",y===b))})};
     const PAYS=["Already in Money out","Not paid yet – we owe them","Paid now – cash","Paid now – MoMo"];
     mk(c.querySelector(".op"),PAYS,op,v=>op=v);mk(c.querySelector(".bp"),PAYS,bp,v=>bp=v);
     const ru=c.querySelector(".ru");addUse(ru);c.querySelector(".ra").onclick=()=>addUse(ru);
     c.querySelectorAll(".amt").forEach(i=>i.addEventListener("input",()=>{const n=num(i.value);i.value=n?fmt(n):""}));
-    [...c.querySelector(".src").children].forEach(b=>b.onclick=()=>{src=b.textContent;[...c.querySelector(".src").children].forEach(y=>y.setAttribute("aria-pressed",y===b));
-      c.querySelectorAll(".sx").forEach(z=>z.hidden=z.dataset.s!==src);c.querySelector(".dl").textContent=src==="Service only"?"Describe the service":"Description (optional)"});
+    const showSrc=()=>{c.querySelectorAll(".sx").forEach(z=>z.hidden=!src.includes(z.dataset.s));c.querySelector(".nsx").hidden=!src.length||src.includes("Stock");
+      c.querySelector(".dl").textContent=(x.desc?"Purpose (already: "+x.desc+") – add more if needed":"Purpose – what was the job?")};showSrc();
+    [...c.querySelector(".src").children].forEach(b=>b.onclick=()=>{const t=b.textContent;src=src.includes(t)?src.filter(z=>z!==t):src.concat(t);b.setAttribute("aria-pressed",src.includes(t));showSrc()});
     c.querySelector(".sv").onclick=async e=>{
-      const b=e.target,q={action:"source",user:acct.name,pin:acct.pin,id:x.id,saleType:src,desc:c.querySelector(".de").value.trim()};
-      if(!src)return msg($("rc-msg"),"Choose where "+(x.client||"the sale")+" came from.",false);
-      if(src==="Stock"){const U=readUses(ru);if(!U.length)return msg($("rc-msg"),"Choose the stock used.",false);const pr=useProblem(U);if(pr)return msg($("rc-msg"),pr,false);q.uses=U.map(u=>({material:u.item.material,size:u.item.size||"",unit:u.item.unit||"",qty:u.qty}))}
-      if(src==="Outsourced"){q.osTo=c.querySelector(".ot").value.trim();q.osCost=num(c.querySelector(".oc").value);q.osPay=OS_PAY[op];if(!q.osTo||!q.osCost)return msg($("rc-msg"),"Write who did the work and what they charge.",false)}
-      if(src==="Bought for resale"){q.buyItem=c.querySelector(".bi").value.trim();q.buyFrom=c.querySelector(".bf").value.trim();q.buyCost=num(c.querySelector(".bc").value);q.buyPay=OS_PAY[bp];if(!q.buyItem||!q.buyCost)return msg($("rc-msg"),"Write what was bought and what we paid.",false)}
-      if(src==="Service only"&&!q.desc)return msg($("rc-msg"),"Describe the service.",false);
+      const b=e.target,has=t=>src.includes(t),q={action:"source",user:acct.name,pin:acct.pin,id:x.id,saleType:SRC.filter(has).join(" + "),desc:c.querySelector(".de").value.trim(),noStock:has("Stock")?"":c.querySelector(".ns").value.trim()};
+      if(!src.length)return msg($("rc-msg"),"Tap where "+(x.client||"the sale")+" came from – as many as apply.",false);
+      if(!has("Stock")&&!q.noStock)return msg($("rc-msg"),"Say why no stock was used.",false);
+      if(!q.desc&&!x.desc)return msg($("rc-msg"),"Write the purpose – what the job was.",false);
+      if(has("Stock")){const U=readUses(ru);if(!U.length)return msg($("rc-msg"),"Choose the stock used.",false);const pr=useProblem(U);if(pr)return msg($("rc-msg"),pr,false);q.uses=U.map(u=>({material:u.item.material,size:u.item.size||"",unit:u.item.unit||"",qty:u.qty}))}
+      if(has("Outsourced")){q.osTo=c.querySelector(".ot").value.trim();q.osCost=num(c.querySelector(".oc").value);q.osPay=OS_PAY[op];if(!q.osTo||!q.osCost)return msg($("rc-msg"),"Write who did the work and what they charge.",false)}
+      if(has("Bought for resale")){q.buyItem=c.querySelector(".bi").value.trim();q.buyFrom=c.querySelector(".bf").value.trim();q.buyCost=num(c.querySelector(".bc").value);q.buyPay=OS_PAY[bp];if(!q.buyItem||!q.buyCost)return msg($("rc-msg"),"Write what was bought and what we paid.",false)}
       b.disabled=true;
-      try{await api(q);fresh.stock=0;await loadRecon(true);loadStock(true,true);msg($("rc-msg"),"Saved: "+(x.client||"sale")+" – "+src.toLowerCase()+".",true)}
+      try{await api(q);fresh.stock=0;await loadRecon(true);loadStock(true,true);msg($("rc-msg"),"Saved: "+(x.client||"sale")+" – "+q.saleType.toLowerCase()+".",true)}
       catch(err){msg($("rc-msg"),err.server?err.message:"No internet.",false);b.disabled=false}};
     S.appendChild(c)});
   P.innerHTML=recon.payments.length?"":'<div class="card"><p class="hint" style="margin:0">Every commitment payment is matched.</p></div>';
