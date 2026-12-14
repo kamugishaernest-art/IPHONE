@@ -480,7 +480,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 const SERVER_URL="https://script.google.com/macros/s/AKfycbw0l6cwS_UwzRhAb9KEcKpYyGBCTYJR4utJ6e9eVe5uEF_B-kEUqWaSNvQrMJAs1_sdtQ/exec";
 
 /* ---- rules (same as the Money System plan) ---- */
-const S={save:.25,tax:.15,job:.375,voucher:500000,twoDir:5000000};
+const S={save:.25,tax:.085,job:.375,voucher:500000,twoDir:5000000};
 const BUCKETS=["Job costs","Business running","Tax","Household","Family support","Personal free money","Savings","Debt clearing"];
 const LINES={"Wages":"Business running","Business rent":"Business running","Electricity (Yaka)":"Business running","NSSF":"Business running","Data and internet":"Business running","Fuel":"Business running","Delivery fees":"Business running","Subcontractor":"Job costs","Water and charges":"Business running","Home rent":"Household","Food and household shopping":"Household","Meals":"Household","School fees pot":"Household","Insurance (UGSE + Jubilee)":"Household","Family support":"Family support","SACCO":"Savings","Cash round":"Savings","Job materials":"Job costs","Subcontractors and casual labour":"Job costs","Tax (tax account or URA)":"Tax","Personal free money":"Personal free money","Reserve top-up":"Savings","Investments":"Savings","Goal fund":"Savings","Loan repayment":"Debt clearing","Petty cash top-up":"Transfer (not spending)","Director salary":"Transfer (not spending)","MoMo sweep to bank":"Transfer (not spending)","Spare parts":"Business running","Technician / repairs":"Business running","Other business cost":"Business running","Other household cost":"Household","Staff salary":"Business running","Bank deposit":"Transfer (not spending)","Goods for resale":"Job costs"};
 const PETTY=["Meals","Delivery fees","Job materials","Subcontractor","Wages","Water and charges","Data and internet","Food and household shopping","Other business cost","Other household cost"];
@@ -721,7 +721,7 @@ function hints(){
   {const ip0=$("in-pay").value,ik=$("in-kind").value,op0=$("out-pay").value;
    $("in-opt-sum").textContent=ip0+" · "+(ik||"Client payment");if(ip0!=="Paid in full"||(ik&&ik!=="Client payment"))$("in-opt").open=true;
    $("out-opt-sum").textContent=op0;if(op0!=="Paid now")$("out-opt").open=true}
-  $("split").innerHTML=(a&&acct&&acct.perm.totals&&$("in-kind").value==="Client payment")?[["Adds to tax pot owed (15%)",a*S.tax],["Adds to savings owed (25%)",a*S.save]].map(r=>"<span>"+r[0]+"</span><b>"+fmt(r[1])+"</b>").join("")+'<span style="grid-column:1/-1;font-size:12px">Owed until set aside with an entry.</span>':"";
+  $("split").innerHTML=(a&&acct&&acct.perm.totals&&$("in-kind").value==="Client payment")?[["Adds to tax pot owed (8.5%)",a*S.tax],["Adds to savings owed (25%)",a*S.save]].map(r=>"<span>"+r[0]+"</span><b>"+fmt(r[1])+"</b>").join("")+'<span style="grid-column:1/-1;font-size:12px">Owed until set aside with an entry.</span>':"";
   const xi=/^Extra income/.test($("in-kind").value);
   $("in-desc-box").hidden=!($("in-kind").value==="Other"||xi);$("in-desc-label").textContent=xi?"What was the work? (e.g. consultancy, repairs)":"Description (what is this money?)";
   const ln=$("out-line").value,mat=ln==="Job materials",spare=ln==="Spare parts",tech=ln==="Technician / repairs";
@@ -933,7 +933,7 @@ function renderMine(){
   const mine=data.filter(r=>r.by===acct.name).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.id.localeCompare(a.id));
   const w=mine.filter(r=>r.status==="waiting").length;
   $("queue").textContent=w?w+" entr"+(w===1?"y is":"ies are")+" waiting to send.":"Everything is in the shared sheet.";
-  const li=r=>{const t=r.type==="stock"?"Stock · "+r.what+" · "+r.material+(r.size?" "+r.size:""):r.type==="in"?"In · "+(r.client||r.kind):r.type==="out"?"Out · "+r.line+(r.material?" ("+r.material+")":r.part?" ("+r.part+")":""):"Petty · "+r.line;const st=r.status==="sent"?"sent":r.status==="refused"?"NOT ACCEPTED: "+(r.why||""):"waiting";return "<li><span>"+esc(t)+"</span><span class=a>"+(r.type==="stock"?esc(r.qty+" "+(r.unit||"")):fmt(r.shown??r.amount))+"</span><span class=d>"+esc((r.at||r.date)+" · "+st)+"</span>"+(r.dup&&r.status==="refused"?"<button class=x data-nd='"+esc(r.id)+"'>Not the same – send</button>":"")+(r.status!=="sent"?"<button class=x data-del='"+esc(r.id)+"'>Delete</button>":r.corr?"<span class=d style='text-align:right'>"+esc(r.corr)+"</span>":r.type==="stock"?"<span></span>":"<button class=fix data-fix='"+esc(r.id)+"'>"+(acct.perm.totals?"Fix":"Report a mistake")+"</button>")+"</li>"};
+  const li=r=>{const t=r.type==="stock"?"Stock · "+r.what+" · "+r.material+(r.size?" "+r.size:""):r.type==="in"?"In · "+(r.client||r.kind):r.type==="out"?"Out · "+r.line+(r.material?" ("+r.material+")":r.part?" ("+r.part+")":""):"Petty · "+r.line;const st=r.status==="sent"?"sent":r.status==="refused"?"NOT ACCEPTED: "+(r.why||""):"waiting";return "<li><span>"+esc(t)+"</span><span class=a>"+(r.type==="stock"?esc(r.qty+" "+(r.unit||"")):fmt(r.shown??r.amount))+"</span><span class=d>"+esc((r.at||r.date)+" · "+st)+"</span>"+(r.dup&&r.status==="refused"?"<button class=x data-nd='"+esc(r.id)+"'>Not the same – send</button>":"")+(r.status!=="sent"?"<button class=x data-del='"+esc(r.id)+"'>Delete</button>":r.corr?"<span class=d style='text-align:right'>"+esc(r.corr)+"</span>":"<button class=fix data-fix='"+esc(r.id)+"'>"+(acct.perm.totals?"Fix":"Report a mistake")+"</button>")+"</li>"};
   /* weekly folders: this week open, older weeks folded away */
   const wk=d=>{const t=new Date(d+"T12:00"),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(t.getDay()+6)%7);return ymd(m)};
   const nowWk=wk(ymd(new Date())),short=d=>new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
@@ -967,12 +967,12 @@ function openFix(r){
   const fig=stk?r.qty:num(r.shown??r.amount),noMoney=!stk&&!num(r.amount)&&fig>0;   // credit / owed / in-kind: the figure is what is owed, no money moved
   sheet('<h2 style="margin-top:0">'+(admin?"Fix this entry":"Report a mistake")+'</h2><p class="hint" style="margin-top:0">'+esc((r.at||r.date)+" · "+what+" · "+(stk?fig+" "+unit:fmt(fig)+" UGX"+(noMoney?" (no money paid yet)":"")))+'</p>'+
     '<label>What is wrong?</label><div class="chips" id="fx-kind"><button type="button">'+(stk?"Wrong quantity":"Wrong amount")+'</button><button type="button">Cancel this entry</button><button type="button">Something else</button></div>'+
-    '<div id="fx-amt-box"><label for="fx-amt">'+(stk?"Correct quantity ("+esc(unit)+")":"Correct amount (UGX)")+'</label><input id="fx-amt" class="'+(stk?"":"amt")+'" inputmode="decimal" autocomplete="off"></div>'+
+    '<div id="fx-amt-box"><label for="fx-amt" id="fx-amt-l">'+(stk?"Correct quantity ("+esc(unit)+")":"Correct amount (UGX)")+'</label><input id="fx-amt" class="'+(stk?"":"amt")+'" inputmode="decimal" autocomplete="off"></div>'+
     '<label for="fx-note">'+(admin?"Note (optional)":"Explain the mistake")+'</label><input id="fx-note" autocomplete="off" placeholder="e.g. typed an extra zero">'+
     (admin?'<p class="hint">As an admin, a wrong amount or a cancel is changed in the sheet at once.</p>':'<p class="hint">An admin will check and fix it. The old figure is kept on record.</p>')+
     '<button class="btn" id="fx-go">'+(admin?"Save fix":"Send report")+'</button><button class="btn ghost" data-close>Cancel</button><p class="msg" id="fx-msg" role="status"></p>');
   let kind="amount";const map={"Wrong amount":"amount","Wrong quantity":"amount","Cancel this entry":"cancel","Something else":"other"};
-  [...$("fx-kind").children].forEach(b=>b.onclick=()=>{kind=map[b.textContent];[...$("fx-kind").children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("fx-amt-box").hidden=kind!=="amount"});
+  [...$("fx-kind").children].forEach(b=>b.onclick=()=>{kind=map[b.textContent];[...$("fx-kind").children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("fx-amt-box").hidden=kind==="cancel";$("fx-amt-l").textContent=(stk?"Correct quantity":"Correct amount (UGX)")+(kind==="other"?" – if it is wrong too (optional)":"")});
   $("fx-kind").children[0].click();
   if(!stk)$("fx-amt").addEventListener("input",()=>{const n=num($("fx-amt").value);$("fx-amt").value=liveAmt($("fx-amt").value)});
   $("fx-go").onclick=async()=>{
@@ -985,7 +985,7 @@ function openFix(r){
       if(j.done){if(kind==="cancel"){r.corr="Cancelled";if(stk)r.qty=0;else{r.amount=0;r.shown=0}}
         else if(kind==="amount"){r.corr="Fixed: was "+(stk?fig+" "+unit:fmt(fig));if(stk)r.qty=j.now;else{if(!j.owed)r.amount=j.now;r.shown=j.now}}
         else r.corr="Checked"}
-      else r.corr="Correction requested";
+      else r.corr="Correction requested"+(amount>0&&kind!=="cancel"?": "+(stk?amount+" "+unit:fmt(amount)):kind==="cancel"?": cancel":"")+(note?" – "+note:"");
       store();closeSheet();renderMine();if(r.after){r.after();msg($("r-msg"),j.done?"Fixed in the shared sheet. Approve it when it looks right.":"Saved.",true)}else msg($("s-msg"),j.done?"Fixed in the shared sheet.":"Report sent to the admins.",true);
     }catch(err){msg($("fx-msg"),err.server?err.message:"No internet – try again when you're online.",false)}
     finally{const b=$("fx-go");if(b)b.disabled=false}
@@ -1088,12 +1088,12 @@ function renderFixes(){
     const c=box.children[i],inp=c.querySelector("input");
     c.querySelector(".t").textContent=f.problem+" – from "+f.by;
     c.querySelector(".e").textContent=f.entry+(f.at?" · reported "+f.at:"");
-    c.querySelector(".n").textContent=f.note||"";
+    c.querySelector(".n").textContent=(f.old||f.amount?"Was "+fmt(f.old)+(f.amount&&f.problem!=="Cancel entry"?" → correct "+fmt(f.amount):"")+". ":"")+"Reason: "+(f.note||"–");
     if(f.problem==="Cancel entry")c.querySelector(".amtbox").hidden=true;else inp.value=f.amount?fmt(f.amount):"";
-    if(f.problem==="Something else")c.querySelector("label").textContent="New amount (leave empty if the amount is right)";
+    if(f.problem==="Something else")c.querySelector("label").textContent="New amount (leave empty if the amount is right)";if(f.problem==="Wrong quantity")c.querySelector("label").textContent="Correct quantity";
     inp.addEventListener("input",()=>{const n=num(inp.value);inp.value=liveAmt(inp.value)});
     const act=async(decision,btn)=>{
-      if(decision==="approve"&&f.problem==="Wrong amount"&&!num(inp.value))return msg($("f-msg"),"Enter the correct amount.",false);
+      if(decision==="approve"&&/^Wrong/.test(f.problem)&&!num(inp.value))return msg($("f-msg"),"Enter the correct amount.",false);
       btn.disabled=true;
       try{await api({action:"resolve",user:acct.name,token:acct.token,id:f.id,decision,amount:num(inp.value)});msg($("f-msg"),decision==="approve"?"Approved and changed in the sheet.":"Rejected.",true);await loadFixes(true,true)}
       catch(err){msg($("f-msg"),err.server?err.message:"No internet.",false);btn.disabled=false}
@@ -1159,7 +1159,7 @@ let owedList=load("me-owed",[]);
 const OK={balance:["Client owes","us","Paid","in"],back:["Change to come back","us","Change returned",""],unbanked:["Not banked – owed to the company","us","Record bank deposit","bank"],
   change:["Change we owe the client","we","Change given back",""],supplier:["We owe","we","Paid","out"],deliver:["Deposit paid – work to deliver","we","Work delivered",""],
   instr:["Deposit paid – waiting for instructions","we","Instructions received",""],commit:["Commitment not paid","we","Record payment","out"],
-  taxpot:["Tax pot not set aside (15%)","we","Record tax set aside","out"],savepot:["Savings objective not met","we","Record savings","out"]};
+  taxpot:["Tax pot not set aside (8.5%)","we","Record tax set aside","out"],savepot:["Savings objective not met","we","Record savings","out"]};
 const MONEY=["balance","supplier","change","back","commit","unbanked","taxpot","savepot"];
 async function loadOwed(quiet,force){
   if(!acct)return;
@@ -1235,12 +1235,12 @@ async function loadRecon(force){
   try{recon=(await api({action:"recon",user:acct.name,token:acct.token})).recon;keep("me-recon",recon);$("rc-msg").textContent=""}catch(err){msg($("rc-msg"),err.server?err.message:"No internet.",false)}
   setBadge("recon-badge",recon.payments.length+recon.sales.length);renderRecon();
 }
-const SRC=["Stock","Outsourced","Bought for resale","Service"];
+const SRC=["Stock","Outsourced","Bought for resale","Service"],DEP="Deposit by client";   // a deposit: work not done yet, so no source yet
 function renderRecon(){
   const S=$("rc-sales"),P=$("rc-pays");
   S.innerHTML=recon.sales.length?"":'<div class="card"><p class="hint" style="margin:0">Every sale shows its source.</p></div>';
   recon.sales.forEach(x=>{const c=document.createElement("div");c.className="card";
-    c.innerHTML='<div class="kv"><b class="t" style="text-align:left"></b><b class="m"></b></div><div class="hint d"></div><label>Where did it come from? (tap all that apply)</label><div class="chips src">'+SRC.map(t=>'<button type="button" aria-pressed="false">'+esc(t)+'</button>').join("")+'</div>'+
+    c.innerHTML='<div class="kv"><b class="t" style="text-align:left"></b><b class="m"></b></div><div class="hint d"></div><label>Where did it come from? (tap all that apply)</label><div class="chips src">'+SRC.concat(DEP).map(t=>'<button type="button" aria-pressed="false">'+esc(t)+'</button>').join("")+'</div>'+
       '<div class="sx" data-s="Stock" hidden><div class="ru"></div><button type="button" class="btn add ra">+ Add stock used</button></div>'+
       '<div class="sx" data-s="Outsourced" hidden><label>Outsourced to</label><input class="ot"><label>Their charge (UGX)</label><input class="oc amt" inputmode="numeric"><label>Their charge is</label><div class="chips op"></div></div>'+
       '<div class="sx" data-s="Bought for resale" hidden><label>What was bought</label><input class="bi"><label>Bought from (shop)</label><input class="bf"><label>What we paid (UGX)</label><input class="bc amt" inputmode="numeric"><label>Paid</label><div class="chips bp"></div></div>'+
@@ -1253,13 +1253,14 @@ function renderRecon(){
     mk(c.querySelector(".op"),PAYS,op,v=>op=v);mk(c.querySelector(".bp"),PAYS,bp,v=>bp=v);
     const ru=c.querySelector(".ru");addUse(ru);c.querySelector(".ra").onclick=()=>addUse(ru);
     c.querySelectorAll(".amt").forEach(i=>i.addEventListener("input",()=>{const n=num(i.value);i.value=liveAmt(i.value)}));
-    const showSrc=()=>{c.querySelectorAll(".sx").forEach(z=>z.hidden=!src.includes(z.dataset.s));c.querySelector(".nsx").hidden=!src.length||src.includes("Stock");
+    const showSrc=()=>{c.querySelectorAll(".sx").forEach(z=>z.hidden=!src.includes(z.dataset.s));c.querySelector(".nsx").hidden=!src.length||src.includes("Stock")||src.includes(DEP);
       c.querySelector(".dl").textContent=(x.desc?"Purpose (already: "+x.desc+") – add more if needed":"Purpose – what was the job?")};showSrc();
-    [...c.querySelector(".src").children].forEach(b=>b.onclick=()=>{const t=b.textContent;src=src.includes(t)?src.filter(z=>z!==t):src.concat(t);b.setAttribute("aria-pressed",src.includes(t));showSrc()});
+    [...c.querySelector(".src").children].forEach(b=>b.onclick=()=>{const t=b.textContent;src=src.includes(t)?src.filter(z=>z!==t):t===DEP?[DEP]:src.filter(z=>z!==DEP).concat(t);
+      [...c.querySelector(".src").children].forEach(y=>y.setAttribute("aria-pressed",src.includes(y.textContent)));showSrc()});
     c.querySelector(".sv").onclick=async e=>{
-      const b=e.target,has=t=>src.includes(t),q={action:"source",user:acct.name,token:acct.token,id:x.id,saleType:SRC.filter(has).join(" + "),desc:c.querySelector(".de").value.trim(),noStock:has("Stock")?"":c.querySelector(".ns").value.trim()};
+      const b=e.target,has=t=>src.includes(t),q={action:"source",user:acct.name,token:acct.token,id:x.id,saleType:has(DEP)?"Client deposit":SRC.filter(has).join(" + "),desc:c.querySelector(".de").value.trim(),noStock:has("Stock")||has(DEP)?"":c.querySelector(".ns").value.trim()};
       if(!src.length)return msg($("rc-msg"),"Tap where "+(x.client||"the sale")+" came from – as many as apply.",false);
-      if(!has("Stock")&&!q.noStock)return msg($("rc-msg"),"Say why no stock was used.",false);
+      if(!has("Stock")&&!has(DEP)&&!q.noStock)return msg($("rc-msg"),"Say why no stock was used.",false);
       if(!q.desc&&!x.desc)return msg($("rc-msg"),"Write the purpose – what the job was.",false);
       if(has("Stock")){const U=readUses(ru);if(!U.length)return msg($("rc-msg"),"Choose the stock used.",false);const pr=useProblem(U);if(pr)return msg($("rc-msg"),pr,false);q.uses=U.map(u=>({material:u.item.material,size:u.item.size||"",unit:u.item.unit||"",qty:u.qty}))}
       if(has("Outsourced")){q.osTo=c.querySelector(".ot").value.trim();q.osCost=num(c.querySelector(".oc").value);q.osPay=OS_PAY[op];if(!q.osTo||!q.osCost)return msg($("rc-msg"),"Write who did the work and what they charge.",false)}
@@ -1335,10 +1336,10 @@ function renderHealth(s){
   if(s.weOwe)probs.push(["We owe suppliers",s.weOwe]);
   if(s.balances)probs.push(["Clients still owe us",s.balances]);
   $("health").innerHTML='<div class="hgrid"><div class="grn"><span>Money in</span><b>'+fmt(f.totalIn||s.earnings||0)+'</b></div><div><span>Money out</span><b>'+fmt(f.totalOut||s.spending||0)+'</b></div>'+
-    '<div><span>Owed to us</span><b>'+fmt(owedUs)+'</b></div><div class="'+(weOwe?"red":"")+'"><span>We owe</span><b>'+fmt(weOwe)+'</b></div>'+
-    '<div class="wide '+(notProved?"red":"grn")+'"><span>Not yet proved by entries (tax, savings, banking)</span><b>'+(notProved?fmt(notProved):"✓ all proved")+'</b></div></div>'+
+    '<div><span>Owed to us (now)</span><b>'+fmt(owedUs)+'</b></div><div class="'+(weOwe?"red":"")+'"><span>We owe (now)</span><b>'+fmt(weOwe)+'</b></div>'+
+    '<div class="wide '+(notProved?"red":"grn")+'"><span>Not yet proved by entries (tax, savings)</span><b>'+(notProved?fmt(notProved):"✓ all proved")+'</b></div></div>'+
     (probs.length?'<p class="lbl2" style="margin:12px 0 2px">Top problems</p><div class="kv">'+probs.slice(0,3).map(p=>"<span>"+esc(p[0])+"</span><b style=\"color:var(--bad)\">"+fmt(p[1])+"</b>").join("")+"</div>":'<p class="hint" style="margin:12px 0 0">No problems this period.</p>')+
-    '<p class="hint" style="margin:10px 0 0">The details are in the sections below – tap one to open it.</p>';
+    '<p class="hint" style="margin:10px 0 0">Money in and out are for the dates chosen. "(now)" figures are what is still outstanding today, from any date. The details are in the sections below – tap one to open it.</p>';
 }
 function renderTotals(s){
   try{renderHealth(s)}catch(e){$("health").innerHTML=""}
@@ -1349,7 +1350,7 @@ function renderTotals(s){
       (()=>{const P=s.pr,td=P?P.tax.done:0,ts=P?P.tax.short:0,ss=P?P.save.short:0,ow=x=>x?'<span style="display:block;font-size:13px;font-weight:600;color:var(--bad)">owed '+fmt(x)+'</span>':'<span style="display:block;font-size:13px;color:var(--ok)">✓ proved by entries</span>';
         return '<div class="metric"><span>Saved (entries)</span><b>'+fmt(s.saved)+pc+'</b>'+ow(ss)+'</div><div class="metric"><span>Tax set aside (entries)</span><b>'+fmt(td)+'</b>'+ow(ts)+'</div>'})();
     const type=!s.earnings?"no receipts yet":s.earnings<15000000?"lean":s.earnings>30000000?"strong":"normal";
-    $("head").innerHTML=kv([["Earnings",fmt(s.earnings)],["Saved",fmt(s.saved)+(s.earnings?" ("+Math.round(s.saved/s.earnings*100)+"%)":"")],[period==="month"?"Savings target ("+type+")":"Savings target",fmt(s.target)],["Spending",fmt(s.spending)],["Tax pot should be (15%)",fmt(s.taxPot)],["Tax set aside (entries)",fmt(s.pr?s.pr.tax.done:0)],["Tax pot owed",fmt(s.pr?s.pr.tax.short:0)]].concat(s.resaleCost||s.resaleSales?[["Bought for resale: sold / cost",fmt(s.resaleSales)+" / "+fmt(s.resaleCost)],["Resale difference",fmt((s.resaleSales||0)-(s.resaleCost||0))]]:[]).concat([["New phone loans (should be 0)",fmt(s.loans)],["Cash not banked after 2 days",String(s.unbanked)],["Payments to check",String(s.toCheck)]]));
+    $("head").innerHTML=kv([["Earnings",fmt(s.earnings)],["Saved",fmt(s.saved)+(s.earnings?" ("+Math.round(s.saved/s.earnings*100)+"%)":"")],[period==="month"?"Savings target ("+type+")":"Savings target",fmt(s.target)],["Spending",fmt(s.spending)],["Tax pot should be (8.5%)",fmt(s.taxPot)],["Tax set aside (entries)",fmt(s.pr?s.pr.tax.done:0)],["Tax pot owed",fmt(s.pr?s.pr.tax.short:0)]].concat(s.resaleCost||s.resaleSales?[["Bought for resale: sold / cost",fmt(s.resaleSales)+" / "+fmt(s.resaleCost)],["Resale difference",fmt((s.resaleSales||0)-(s.resaleCost||0))]]:[]).concat([["New phone loans (should be 0)",fmt(s.loans)],["Cash not banked after 2 days",String(s.unbanked)],["Payments to check",String(s.toCheck)]]));
     $("buckets").innerHTML=BUCKETS.map(b=>{const used=s.buckets[b]||0,P=s.pr;
       if(P&&(b==="Tax"||b==="Savings")){const x=b==="Tax"?P.tax:P.save;return "<span>"+esc(b)+" (objective)</span><b>"+fmt(x.done)+" entered</b><span class='hint' style='grid-column:1/-1;margin-top:-4px;"+(x.short?"color:var(--bad)":"")+"'>"+(x.short?"Owed "+fmt(x.short)+" of "+fmt(x.exp)+" so far":"✓ "+fmt(x.exp)+" so far is covered")+"</span>"}
       const lim=(s.limits||s.plan)[b]||0,over=used-lim;
@@ -1358,9 +1359,9 @@ function renderTotals(s){
     const J=s.jobs||[];
     $("jobs").innerHTML=J.length?'<table class="jobs"><tr><th>Job</th><th>Money in</th><th>Costs</th><th>Profit</th></tr>'+J.map(j=>'<tr><td><b>'+esc(j.job)+'</b><br><span class="hint" style="font-size:12px">'+esc(j.client||"")+(j.owed?" · owes "+fmt(j.owed):"")+'</span></td><td>'+fmt(j.income)+'</td><td>'+fmt(j.cost)+'</td><td class="'+(j.profit<0?"neg":"pos")+'">'+fmt(j.profit)+(j.margin!=null?'<br><span style="font-size:12px;font-weight:400">'+j.margin+'%</span>':'')+'</td></tr>').join("")+'</table>':'<p class="hint" style="margin:0">No jobs with a job no. in this period. Type the job no. on receipts and costs to see profit per job.</p>';
     $("toplines").innerHTML=(s.topLines||[]).length?kv(s.topLines.map(x=>[x[0],fmt(x[1])])):"<span class=hint>No costs.</span>";
-    const at=[];if(s.changeOwed)at.push(["Change owed to clients",fmt(s.changeOwed)]);if(s.balances)at.push(["Balances clients still owe",fmt(s.balances)]);if(s.changeBack)at.push(["Change still to come back to us",fmt(s.changeBack)]);if(s.weOwe)at.push(["We owe suppliers",fmt(s.weOwe)]);if(s.deposits)at.push(["Deposits held – jobs not yet done",fmt(s.deposits)]);if(s.inKind)at.push(["Exchange / in kind (this period)",fmt(s.inKind)]);if(s.credit)at.push(["Work given on credit (this period)",fmt(s.credit)]);
+    const at=[];if(s.changeOwed)at.push(["Change owed to clients (now, all dates)",fmt(s.changeOwed)]);if(s.balances)at.push(["Balances clients still owe (now, all dates)",fmt(s.balances)]);if(s.changeBack)at.push(["Change still to come back to us (now, all dates)",fmt(s.changeBack)]);if(s.weOwe)at.push(["We owe suppliers (now, all dates)",fmt(s.weOwe)]);if(s.deposits)at.push(["Deposits held – jobs not yet done (now, all dates)",fmt(s.deposits)]);if(s.inKind)at.push(["Exchange / in kind (this period)",fmt(s.inKind)]);if(s.credit)at.push(["Work given on credit (this period)",fmt(s.credit)]);
     if(s.pr){if(s.pr.tax.short)at.push(["Tax pot owed (not set aside)",fmt(s.pr.tax.short)]);if(s.pr.save.short)at.push(["Savings owed (not saved)",fmt(s.pr.save.short)]);if(s.pr.bank.short)at.push(["Money not banked or not accounted for",fmt(s.pr.bank.short)])}
-    if(s.unbanked)at.push(["Cash not banked after 2 days",String(s.unbanked)]);if(s.toCheck)at.push(["Payments to check",String(s.toCheck)]);if(s.pendingCorrections)at.push(["Correction requests",String(s.pendingCorrections)]);
+    if(s.unbanked)at.push(["Cash not banked after 2 days (now, all dates)",String(s.unbanked)]);if(s.toCheck)at.push(["Payments to check (now, all dates)",String(s.toCheck)]);if(s.pendingCorrections)at.push(["Correction requests",String(s.pendingCorrections)]);
     (s.changeOwedList||[]).slice(0,10).forEach(l=>at.push(["  "+l,""]));(s.balanceList||[]).slice(0,10).forEach(l=>at.push(["  "+l,""]));
     $("attn-box").hidden=!at.length;$("attn").innerHTML=kv(at);
     const ppl=Object.entries(s.byUser||{}).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]);
@@ -1374,7 +1375,7 @@ function renderFlow(s){const f=s.flow;if(!f){$("flow").innerHTML='<span class="h
   let h='<p class="lbl2" style="margin:4px 0 2px">Came in</p><div class="kv">'+(f.inLines.length?f.inLines.map(l=>L(l[0],fmt(l[1]))).join(""):L("Nothing recorded","0"))+(f.opening?L("Already there at the start (Settings)",fmt(f.opening)):"")+L("Total available",fmt(f.totalIn+f.opening),"font-weight:700")+'</div>';
   h+='<p class="lbl2" style="margin:12px 0 2px">Went out</p><div class="kv">'+(f.outLines.length?f.outLines.map(l=>L(l[0],fmt(l[1]))).join(""):L("Nothing recorded","0"))+L("Total out",fmt(f.totalOut),"font-weight:700")+'</div>';
   if(f.personalOut)h+='<p class="lbl2" style="margin:12px 0 2px">Paid from the personal account</p><div class="kv">'+(f.personalLines||[]).map(l=>L(l[0],fmt(l[1]))).join("")+L("Total (not counted as company money out)",fmt(f.personalOut),"font-weight:700")+'</div>';
-  h+='<div class="kv" style="margin-top:12px">'+(f.gap?L("Paid out with money not recorded as coming in",fmt(f.gap),"color:var(--bad);font-weight:700"):L("Left (in minus out)",fmt(f.left),"color:var(--ok);font-weight:700"))+'</div>';
+  h+='<div class="kv" style="margin-top:12px">'+(f.gap?L("Paid out with money not recorded as coming in",fmt(f.gap),"color:var(--bad);font-weight:700"):L("Left (in minus out) – counted as cash at hand",fmt(f.left),"color:var(--ok);font-weight:700"))+'</div>';
   if(f.gap)h+='<p class="hint" style="margin:6px 0 0">More went out than came in. The difference came from money not entered: cash, MoMo or bank already there before '+esc(niceDate(s.prStart||s.from))+' (type it as the opening balance in Settings), or a sale, cash round payout or transfer that was never recorded. Bank deposits, MoMo sweeps and petty cash top-ups are moves between our own accounts and are not counted. Payments from the personal account (SACCOs, home costs) are shown apart and not counted either.</p>';
   if(f.owedNew)h+='<p class="hint" style="margin:6px 0 0">Not counted above: '+fmt(f.owedNew)+' bought on credit and not paid yet.</p>';
   $("flow").innerHTML=h}
@@ -1384,12 +1385,12 @@ function renderPrinciples(s){
   const st=s.prStart?niceDate(s.prStart):"the start";
   const row=(title,short,okTxt,d)=>'<div class="pr"><b>'+esc(title)+'</b>'+(short?'<span class="no">✗ short '+fmt(short)+'</span>':'<span class="ok">✓ '+esc(okTxt)+'</span>')+'<span class="d">'+esc(d)+'</span></div>';
   let h='<p class="lbl2" style="margin:8px 0 0">This period</p>';
-  h+=row("Tax pot 15%",P.tax.short,"set aside","Should be "+fmt(P.tax.exp)+" of earnings · set aside "+fmt(P.tax.done)+" (Money out → Tax)");
+  h+=row("Tax pot 8.5%",P.tax.short,"set aside","Should be "+fmt(P.tax.exp)+" of earnings · set aside "+fmt(P.tax.done)+" (Money out → Tax)");
   h+=row(P.save.mode==="pct"?"Savings 25%":"Savings objective",P.save.short,"saved",(P.save.mode==="pct"?"25% of earnings: ":"Plan target building up day by day (lean month at least 2,130,000): ")+fmt(P.save.exp)+" so far · saved "+fmt(P.save.done)+" (SACCO, reserve, investments, goal fund)");
-  h+=row("Banking",P.bank.short,"banked",(P.bank.lines||[]).map(l=>l[0]+" "+(l[1]<0?"−":"")+fmt(Math.abs(l[1]))).join(" · ")+" → "+(P.bank.short?fmt(P.bank.short)+" not banked or not accounted for":"nothing missing"));
+  h+=row("Banking",P.bank.short,"banked",(P.bank.lines||[]).map(l=>l[0]+" "+(l[1]<0?"−":"")+fmt(Math.abs(l[1]))).join(" · ")+(P.bank.atHand?"":" → all banked"));
   (P.bank.weeks||[]).forEach(w=>{h+='<div class="pr"><span class="d" style="grid-column:1">Week of '+esc(niceDate(w.from))+': would have been banked '+fmt(Math.max(0,w.left))+'</span><span class="d" style="grid-column:2;text-align:right">banked '+fmt(w.banked)+'</span></div>'});
   h+='<p class="lbl2" style="margin:14px 0 0">Accruals since '+esc(st)+' (still owed)</p>';
-  h+=row("Money not banked",A.bank.short,"all banked",A.bank.short?"In the drawer or on MoMo: bank it. Not there: an entry is missing – add it and this drops.":"Everything that came in was paid out or banked.");
+  h+=row("Cash at hand",0,A.bank.atHand?fmt(A.bank.atHand)+" counted as cash at hand":"all banked",A.bank.atHand?"Money that came in and is not shown as spent or banked. Bank it with Money out → Bank deposit when you take it to the bank.":"Everything that came in was paid out or banked.");
   h+=row("Tax pot",A.tax.short,"up to date","Should be "+fmt(A.tax.exp)+" · set aside "+fmt(A.tax.done));
   h+=row("Savings",A.save.short,"up to date","Should be "+fmt(A.save.exp)+" · saved "+fmt(A.save.done));
   (s.commits||[]).forEach(c=>{h+=row(c.name,c.owed,c.times?"paid":"nothing due yet",c.line+(c.pct?" ("+c.pct+" of last month's wages)":"")+" · due "+fmt(c.due)+" · paid "+fmt(c.paid)+(c.unpaid?" · "+c.unpaid+" unpaid since "+c.sinceText:""))});
