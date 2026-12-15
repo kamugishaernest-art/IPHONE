@@ -424,7 +424,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <p class="hint" style="margin:4px 0 0">Before closing, count the cash in the drawer. The app checks it against today's entries.</p>
     <button class="btn" id="count-open">Count cash now</button>
   </div>
-  <h2>My entries on this phone</h2>
+  <div id="who-box" hidden><label for="mine-who">Whose entries</label><select id="mine-who"></select></div>
+  <h2 id="mine-h">My entries (last 90 days)</h2>
   <div class="card" id="list"></div>
   <button class="btn ghost" id="logout">Sign out</button>
   <p class="hint">Entries still waiting to send are kept when you sign out and are sent after the next sign-in on this phone.</p>
@@ -940,12 +941,38 @@ setInterval(sync,60000);
 $("sync-now").onclick=sync;
 
 /* ---- my entries ---- */
+/* entries made before (on another phone, or before the app was reinstalled) come back from the sheet */
+/* admins can look at someone else's entries (or everyone's); those are kept apart from the phone's own list */
+var mineWho="",others=[],whoNames=[];   // var: renderMine may run before this line on start-up
+function whoOpts(){const s=$("mine-who"),me=acct?acct.name:"",v=mineWho;
+  s.innerHTML='<option value="">Me ('+esc(me)+')</option>'+(whoNames||[]).filter(n=>n.toLowerCase()!==me.toLowerCase()).map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("")+'<option value="*">Everyone</option>';s.value=v}
+$("mine-who").onchange=()=>{mineWho=$("mine-who").value;others=[];renderMine();loadHistory(true)};
+async function loadHistory(force){
+  if(!acct||(!force&&!stale("hist",120000)))return;fresh.hist=Date.now();
+  if(!acct.perm.totals)mineWho="";
+  const who=mineWho;
+  if(who){try{const j=await api({action:"myentries",user:acct.name,token:acct.token,who});if(who!==mineWho)return;
+      others=j.entries||[];if(j.names){whoNames=j.names;whoOpts()}renderMine()}catch(err){msg($("s-msg"),err.server?err.message:"No internet – can't load the entries.",false)}
+    return}
+  try{const j=await api({action:"myentries",user:acct.name,token:acct.token}),have=new Map(data.map(r=>[r.id,r]));let ch=0;
+    if(j.names&&j.names.join()!==whoNames.join()){whoNames=j.names;whoOpts()}
+    (j.entries||[]).forEach(e=>{const r=have.get(e.id);
+      if(!r){data.push(e);ch++;return}
+      if(r.status!=="sent")return;                                   // waiting or refused on this phone: the phone's copy stays
+      if(e.corr&&r.corr!==e.corr){r.corr=e.corr;ch++}
+      if(num(r.amount)!==num(e.amount)){r.amount=e.amount;if(e.shown!=null)r.shown=e.shown;ch++}});
+    if(ch){store();renderMine()}}catch(err){}
+}
 function renderMine(){
   if(!acct)return;
-  const mine=data.filter(r=>r.by===acct.name).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.id.localeCompare(a.id));
+  if(!acct.perm.totals)mineWho="";
+  $("who-box").hidden=!acct.perm.totals;if(acct.perm.totals&&!$("mine-who").options.length)whoOpts();
+  $("mine-h").textContent=(mineWho==="*"?"Everyone's entries":mineWho?mineWho+"'s entries":"My entries")+" (last 90 days)";
+  const pool=mineWho?others:data;
+  const mine=(mineWho?others.slice():data.filter(r=>r.by===acct.name)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.id.localeCompare(a.id));
   const w=mine.filter(r=>r.status==="waiting").length;
   $("queue").textContent=w?w+" entr"+(w===1?"y is":"ies are")+" waiting to send.":"Everything is in the shared sheet.";
-  const li=r=>{const t=r.type==="stock"?"Stock · "+r.what+" · "+r.material+(r.size?" "+r.size:""):r.type==="in"?"In · "+(r.client||r.kind):r.type==="out"?"Out · "+r.line+(r.material?" ("+r.material+")":r.part?" ("+r.part+")":""):"Petty · "+r.line;const st=r.status==="sent"?"sent":r.status==="refused"?"NOT ACCEPTED: "+(r.why||""):"waiting";return "<li><span>"+esc(t)+"</span><span class=a>"+(r.type==="stock"?esc(r.qty+" "+(r.unit||"")):fmt(r.shown??r.amount))+"</span><span class=d>"+esc((r.at||r.date)+" · "+st)+"</span>"+(r.dup&&r.status==="refused"?"<button class=x data-nd='"+esc(r.id)+"'>Not the same – send</button>":"")+(r.status!=="sent"?"<button class=x data-del='"+esc(r.id)+"'>Delete</button>":r.corr?"<span class=d style='text-align:right'>"+esc(r.corr)+"</span>":"<button class=fix data-fix='"+esc(r.id)+"'>"+(acct.perm.totals?"Fix":"Report a mistake")+"</button>")+"</li>"};
+  const li=r=>{const t=r.type==="stock"?"Stock · "+r.what+" · "+r.material+(r.size?" "+r.size:""):r.type==="in"?"In · "+(r.client||r.kind):r.type==="out"?"Out · "+r.line+(r.material?" ("+r.material+")":r.part?" ("+r.part+")":""):"Petty · "+r.line;const st=r.status==="sent"?"sent":r.status==="refused"?"NOT ACCEPTED: "+(r.why||""):"waiting";return "<li><span>"+esc(t)+"</span><span class=a>"+(r.type==="stock"?esc(r.qty+" "+(r.unit||"")):fmt(r.shown??r.amount))+"</span><span class=d>"+esc((mineWho==="*"?r.by+" · ":"")+(r.at||r.date)+" · "+st)+"</span>"+(r.dup&&r.status==="refused"?"<button class=x data-nd='"+esc(r.id)+"'>Not the same – send</button>":"")+(r.status!=="sent"?"<button class=x data-del='"+esc(r.id)+"'>Delete</button>":r.corr?"<span class=d style='text-align:right'>"+esc(r.corr)+"</span>":"<button class=fix data-fix='"+esc(r.id)+"'>"+(acct.perm.totals?"Fix":"Report a mistake")+"</button>")+"</li>"};
   /* weekly folders: this week open, older weeks folded away */
   const wk=d=>{const t=new Date(d+"T12:00"),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(t.getDay()+6)%7);return ymd(m)};
   const nowWk=wk(ymd(new Date())),short=d=>new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
@@ -958,8 +985,8 @@ function renderMine(){
     const title=k===nowWk?"This week":k===wk(ymd(new Date(Date.now()-7*864e5)))?"Last week":"Week "+short(k)+" – "+short(ymd(e));
     h+=k===nowWk?'<div class="wk"><h3>'+title+' <span class="d">'+esc(sum(L))+'</span></h3><ul class="list">'+L.map(li).join("")+'</ul></div>'
       :'<details class="wk"><summary><b>📁 '+title+'</b><span class="d">'+esc(sum(L))+'</span></summary><ul class="list">'+L.map(li).join("")+'</ul></details>'});
-  $("list").innerHTML=h||'<p class="hint" style="margin:0">No entries yet.</p>';
-  $("list").querySelectorAll("[data-fix]").forEach(b=>b.onclick=()=>openFix(data.find(r=>r.id===b.dataset.fix)));
+  $("list").innerHTML=h||'<p class="hint" style="margin:0">'+(mineWho?"Loading… (or no entries in the last 90 days)":"No entries yet.")+'</p>';
+  $("list").querySelectorAll("[data-fix]").forEach(b=>b.onclick=()=>openFix(pool.find(r=>r.id===b.dataset.fix)));
   $("list").querySelectorAll("[data-nd]").forEach(b=>b.onclick=()=>{const r=data.find(x=>x.id===b.dataset.nd);if(!r)return;   // a real second event, not a double entry
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Sure it is a different one? Tap again";return}
     r.notDup=true;r.status="waiting";delete r.why;delete r.dup;store();renderMine();badge();sync()});
@@ -1446,7 +1473,7 @@ function range(){
 const TITLES={login:"Money entry",home:"Today",add:"Add",totals:"Reports",mine:"My entries",fixes:"Check entries",owed:"Pending",recon:"Match up"};
 function show(v){
   const was=document.querySelector("section[id^=v-]:not([hidden])");
-  ["login","home","add","totals","mine","fixes","owed","recon"].forEach(x=>$("v-"+x).hidden=x!==v);if(v==="recon")loadRecon();$("title").textContent=TITLES[v]||"Money entry";
+  ["login","home","add","totals","mine","fixes","owed","recon"].forEach(x=>$("v-"+x).hidden=x!==v);if(v==="recon")loadRecon();if(v==="mine")loadHistory();$("title").textContent=TITLES[v]||"Money entry";
   if(!was||was.id!=="v-"+v)window.scrollTo(0,0);
   if(v==="fixes"){loadReview();loadFixes()}if(v==="owed")loadOwed();if(v==="home")loadHome();
   document.querySelectorAll("nav button").forEach(b=>{if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
