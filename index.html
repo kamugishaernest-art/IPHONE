@@ -58,6 +58,7 @@ input,select{width:100%;min-height:48px;font:16px system-ui,sans-serif;color:var
 .list{list-style:none;margin:0;padding:0}
 .list li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
 .list li:first-child{border-top:0}
+.list li .cn{grid-column:1/-1}   /* a correction note gets its own line, so the entry name is not squeezed */
 .wk{border-top:1px solid var(--line);padding:4px 0}.wk:first-child{border-top:0}.wk h3{margin:8px 0 2px;font-size:16px}.wk h3 .d{font-weight:400;font-size:13px;color:var(--mute);display:block}
 .wk summary{list-style:none;cursor:pointer;padding:12px 0;min-height:44px;display:flex;flex-direction:column;gap:2px}.wk summary::-webkit-details-marker{display:none}
 .wk summary .d{font-size:13px;color:var(--mute)}.wk[open] summary b::after{content:" ▲";font-size:11px}.wk:not([open]) summary b::after{content:" ▼";font-size:11px}
@@ -147,6 +148,23 @@ details.opt[open]>summary::after{content:"done"}details.opt[open]{padding-bottom
 #due{flex-wrap:wrap}#due button{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}#due button small{font-size:12px;opacity:.8}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hgrid div{background:var(--bg);border-radius:12px;padding:10px 12px}.hgrid span{display:block;font-size:13px;color:var(--mute)}.hgrid b{font-size:20px}
 .hgrid .wide{grid-column:1/-1}.hgrid .red b{color:var(--bad)}.hgrid .grn b{color:var(--ok)}
+/* v23: follow-through, reminders, close my day, staff scorecard */
+.nd{background:var(--card);border-radius:16px;padding:14px;margin-bottom:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.ring{--p:0;width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;grid-row:1/3}
+.ring b{width:50px;height:50px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:20px;line-height:1}.ring b small{display:block;font-size:10px;font-weight:500;color:var(--mute)}
+.nd .t{font-weight:700;font-size:16px}.nd .s{font-size:13px;color:var(--mute)}.nd .acts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.nd .acts button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px system-ui,sans-serif}
+.nd .acts button.hot{background:var(--acc);border-color:var(--acc);color:#fff}.nd .acts button:only-child,.nd .acts button:nth-child(3):last-child{grid-column:1/-1}
+.rm{border-top:1px solid var(--line);padding:12px 0}.rm:first-of-type{border-top:0}.rm b{display:block;font-size:15px}.rm .d{font-size:13px;color:var(--mute)}
+.rm .tone{font-size:13px;font-weight:600;margin:4px 0 0}.rm.warn .tone{color:#a35b00}.rm.bad .tone{color:var(--bad)}.rm.done{opacity:.55}
+.rm .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rm .acts button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px system-ui,sans-serif}
+.rm .acts button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.q{font-size:20px;font-weight:700;line-height:1.3;margin:6px 0 14px}.qn{font-size:13px;color:var(--mute)}.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn .btn{margin-top:0}.praise{background:#e3f4ea;color:#0c5a2d;border-radius:12px;padding:14px;margin:12px 0;font-size:16px}
+@media (prefers-color-scheme:dark){.praise{background:#163d27;color:#bdf0d1}}
+.sc{border-top:1px solid var(--line);padding:12px 0}.sc:first-child{border-top:0}.sc h3{margin:0;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sc .tag.strict{background:#fde7e4;color:#8f1d14}.sc .tag.ready{background:#e3f4ea;color:#0c5a2d}.sc .now{font-size:14px;margin:4px 0 8px}.sc .now .bad{color:var(--bad);font-weight:700}
+.wkt{width:100%;border-collapse:collapse;font-size:13px}.wkt td,.wkt th{padding:5px 3px;border-top:1px solid var(--line);text-align:right}.wkt th{color:var(--mute);font-weight:500;border-top:0}.wkt td:first-child,.wkt th:first-child{text-align:left}.wkt .bad{color:var(--bad);font-weight:700}.wkt .ok{color:var(--ok);font-weight:700}
 [hidden]{display:none!important}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
@@ -173,6 +191,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <!-- TODAY -->
 <section id="v-home" hidden>
   <div class="quick"><button type="button" data-q="in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7L7 17M7 9v8h8"/></svg>Money in</button><button type="button" class="alt" data-q="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Money out</button><button type="button" class="alt" data-q="petty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/></svg>Petty cash</button></div>
+  <div class="nd" id="nd" hidden><div class="ring" id="nd-ring"><b id="nd-streak">0<small>days</small></b></div><div class="t" id="nd-t"></div><div class="s" id="nd-s"></div>
+    <div class="acts"><button type="button" id="nd-rem" class="hot">My reminders</button><button type="button" id="nd-check">Check my day</button><button type="button" id="nd-close">Close my day</button></div></div>
   <p class="lbl2" id="h-lbl">Your entries today</p>
   <div class="metrics" id="h-metrics"><div class="metric in"><span id="h-in-l">Money in</span><b id="h-in">0</b></div><div class="metric"><span id="h-out-l">Money out</span><b id="h-out">0</b></div></div>
   <div id="due-box" hidden><p class="lbl2">Due today – tap to pay</p><div class="chips" id="due"></div></div>
@@ -201,6 +221,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <form class="card" id="f">
     <div id="amt-box"><label for="amt" id="amt-label">Amount (UGX)</label>
     <input id="amt" class="amt" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+    <div id="when-box"><label id="when-l">When did it happen?</label><div class="chips" id="when" role="group" aria-labelledby="when-l"><button type="button">Today</button><button type="button">Yesterday</button><button type="button">Earlier</button></div>
+      <div id="when-date-box" hidden><label for="when-date">Date it happened</label><input id="when-date" type="date"></div><p class="hint" id="when-hint" hidden>Record things the same day next time – late entries show on the staff scorecard.</p></div>
 
     <div data-for="in">
       <details class="opt" id="in-opt"><summary><span><b id="in-opt-sum">Paid in full · Client payment</b><small>Payment type and kind</small></span></summary>
@@ -286,6 +308,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <div class="changebox" id="owe-box" hidden><p class="due owed" style="margin-top:12px">We owe this money</p><p class="hint" style="margin-top:4px">It goes on the Pending list. Tick it there when you pay, and the payment is recorded then.</p></div>
       <label for="out-line">What for</label><select id="out-line"></select>
       <div id="out-commit-box" hidden><label for="out-commit">Which one?</label><select id="out-commit"></select><p class="hint" id="commit-hint"></p></div>
+      <div id="out-src-box" hidden><label for="out-src">Which money did this come from?</label><select id="out-src"></select>
+        <div id="out-src-note-box" hidden><label for="out-src-note">Say where the money came from</label><input id="out-src-note" autocomplete="off" placeholder="e.g. Phiona gave me 50,000 this morning"></div><p class="hint" id="out-src-hint"></p></div>
       <div class="changebox" id="mat-box" hidden>
         <div id="items">
         <div class="item">
@@ -407,6 +431,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <details class="sec"><summary>Biggest costs</summary><div class="kv" id="toplines"></div></details>
   <details class="sec"><summary>Profit per job</summary><p class="hint" style="margin:0 0 10px">Jobs with a job no. that had money in or costs in this period. Money in includes what the client still owes; costs include what we still owe.</p><div id="jobs"></div></details>
   <details class="sec"><summary>Entries by person</summary><div class="kv" id="people"></div></details>
+  <details class="sec" id="sc-sec"><summary>Staff follow-through</summary><p class="hint" style="margin:0 0 6px">Money in not followed through, money out with no source, late entries (recorded a day or more after it happened), correction requests and days closed, week by week. Change someone between Normal and Strict in the Users tab (Reminders column).</p><div id="sc"><span class="hint">Loading…</span></div></details>
   <div class="rows"><button type="button" id="t-stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg><span class="lbl">Stock and machine parts</span><span class="go">›</span></button></div>
   <p class="hint">Weekly and monthly reports are also emailed. Choose who gets them in the Alerts tab of the Google Sheet.</p>
 </section>
@@ -501,7 +526,7 @@ function unitsFor(m){return SQM.includes(m)?["m²"]:CONSUMABLE.includes(m)?["car
 const CONSUMABLE=["Toner","Ink","Drum"],COLOURS=["Black","Cyan","Magenta","Yellow","Other / not sure"];
 /* toner, ink and drum are kept per colour, e.g. "Toner (Cyan)" */
 const I1=x=>x||0,withCol=(m,c)=>CONSUMABLE.includes(m)&&c&&c!=="Other / not sure"?m+" ("+c+")":m;
-const OUT_USER=["Wages","Business rent","Electricity (Yaka)","NSSF","Data and internet","Water and charges","Meals","Cash round","SACCO","Job materials","Spare parts","Technician / repairs","Petty cash top-up","MoMo sweep to bank","Bank deposit","Goods for resale","Other business cost"];
+const OUT_USER=["Wages","Business rent","Electricity (Yaka)","NSSF","Data and internet","Water and charges","Meals","Cash round","SACCO","Job materials","Subcontractors and casual labour","Delivery fees","Spare parts","Technician / repairs","Petty cash top-up","MoMo sweep to bank","Bank deposit","Goods for resale","Other business cost"];
 const PERSONAL=["Household","Family support","Personal free money"];
 /* Which account each cost must come from (financial plan). "Both" = the person chooses. */
 const PAID_FROM={"Wages":"Company","Business rent":"Company","Electricity (Yaka)":"Company","NSSF":"Company","Data and internet":"Company","Fuel":"Company","Water and charges":"Both",
@@ -529,10 +554,18 @@ let acct=load("me-acct",null);       // {url,name,token,perm} – the PIN is nev
 if(acct&&(!acct.token||acct.pin)){acct=null;try{localStorage.removeItem("me-acct")}catch(e){}}   // older app kept the PIN: sign in again once
 let data=load("me-entries",[]);      // entries made on this phone
 /* text fields must be text: entries read back from the sheet could carry a number (a phone number in "Paid to"), which broke Money out */
-const TXT=["id","type","date","at","by","status","line","to","client","kind","material","part","what","size","unit","how","commit","payType","corr","why"];
+const TXT=["id","type","date","at","by","status","line","to","client","kind","material","part","what","size","unit","how","commit","payType","corr","why","src","srcNote"];
 const tidyEntry=r=>{TXT.forEach(k=>{if(r[k]!=null&&typeof r[k]!=="string")r[k]=String(r[k])});return r};
 data=(Array.isArray(data)?data:[]).filter(r=>r&&typeof r==="object").map(tidyEntry);
 const store=()=>keep("me-entries",data);
+/* v23 follow-through and reminders (the rest is further down, before "Today") */
+let nud=load("me-nudge",null),ndDone=load("me-nddone",{}),ckPos=load("me-ck",null),notesOff=false,planned="";
+const asked=new Set();   // "second look" questions already asked for the entry being typed (cleared when the form is reset)
+const isStaff=()=>!!(acct&&acct.perm&&!acct.perm.totals);
+const isStrict=()=>isStaff()&&!!acct.perm.strict;
+const first=()=>(acct&&acct.name||"").split(" ")[0];
+const newer=r=>r.status==="waiting"||(r.sentAt||0)>(nud&&nud.t||0);   // not yet counted by the sheet when the reminders were fetched
+const SRC_OTHER=[["Float","Money given to me for this (float from Phiona / Ernest / office)"],["Company account","Paid straight from company MoMo or bank"],["Other","Other – I will explain"]];
 
 /* ---- server ---- */
 async function api(body,url){
@@ -559,7 +592,8 @@ $("login").addEventListener("submit",async e=>{
   finally{$("l-go").disabled=false}
 });
 $("logout").onclick=()=>{if(acct&&acct.token)api({action:"logout",user:acct.name,token:acct.token}).catch(()=>{});   // the token stops working on the server too
-  acct=null;try{localStorage.removeItem("me-acct")}catch(e){}start()};
+  acct=null;try{localStorage.removeItem("me-acct");["me-nudge","me-nddone","me-ck","me-closed"].forEach(k=>localStorage.removeItem(k))}catch(e){}
+  nud=null;ndDone={};ckPos=null;try{const L=LN();if(L){const ids=[];for(let i=7000;i<7030;i++)ids.push({id:i});ids.push({id:7150});L.cancel({notifications:ids}).catch(()=>{})}planned=""}catch(e){}start()};
 
 /* ---- form ---- */
 const opts=(sel,list)=>{sel.innerHTML=list.map(x=>"<option>"+esc(x)+"</option>").join("")};
@@ -620,7 +654,7 @@ function chips(id){const c=$(id);
   if(c.hasAttribute("data-multi")){[...c.children].forEach(b=>b.onclick=()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");hints()});   // several can be on
     return()=>[...c.children].filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.textContent)}
   const set=(v,first)=>{c.dataset.v=v;[...c.children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===v));if(!first)hints()};[...c.children].forEach(b=>b.onclick=()=>set(b.textContent));const d=chipDefault(c);set(d?d.textContent:"",true);return()=>c.dataset.v||""}
-const inHow=chips("in-how"),outHow=chips("out-how"),outFrom=chips("out-from"),inChange=chips("in-change"),sWhat=chips("s-what"),inSale=chips("in-sale"),osPay=chips("os-pay"),buyPay=chips("buy-pay"),noStock=chips("nostock");
+const whenC=chips("when"),inHow=chips("in-how"),outHow=chips("out-how"),outFrom=chips("out-from"),inChange=chips("in-change"),sWhat=chips("s-what"),inSale=chips("in-sale"),osPay=chips("os-pay"),buyPay=chips("buy-pay"),noStock=chips("nostock");
 const noStockText=()=>noStock()==="Other"?val("nostock-other"):noStock();
 const OS_PAY={"Not paid yet – we owe them":"owe","Paid now – cash":"Cash","Paid now – MoMo":"MoMo","Already in Money out":"recorded"};
 /* ---- a sale: which stock it used (picked from what is really on the shelf) ---- */
@@ -742,7 +776,14 @@ function hints(){
    $("out-opt-sum").textContent=op0;if(op0!=="Paid now")$("out-opt").open=true}
   $("split").innerHTML=(a&&acct&&acct.perm.totals&&$("in-kind").value==="Client payment")?[["Adds to tax pot owed (8.5%)",a*S.tax],["Adds to savings owed (25%)",a*S.save]].map(r=>"<span>"+r[0]+"</span><b>"+fmt(r[1])+"</b>").join("")+'<span style="grid-column:1/-1;font-size:12px">Owed until set aside with an entry.</span>':"";
   const xi=/^Extra income/.test($("in-kind").value);
-  $("in-desc-box").hidden=!($("in-kind").value==="Other"||xi);$("in-desc-label").textContent=xi?"What was the work? (e.g. consultancy, repairs)":"Description (what is this money?)";
+  // every money in says what it is for, in the person's own words (a job no. is optional, under More details)
+  $("in-desc-box").hidden=!($("sale-desc-box").hidden||$("in-kind").value==="Other");$("in-desc-label").textContent=xi?"What was the work? (e.g. consultancy, repairs)":"What is this money for?";
+  $("in-desc").placeholder=xi?"":"e.g. deposit for 200 wedding cards – Nakato";
+  $("sale-desc-l").textContent=has0("Service")&&inSale().length===1?"What is this money for? – describe the service":"What is this money for? – describe the job";
+  // when it happened: today by default; a late entry is allowed but shows on the scorecard
+  {const w=whenC();$("when-box").hidden=kind==="stock";$("when-date-box").hidden=w!=="Earlier";$("when-hint").hidden=w==="Today"||!acct||!!acct.perm.totals;$("when-date").max=today()}
+  // money out: staff say which money it came from
+  {const so=kind==="out"&&isStaff()&&ok!==1;$("out-src-box").hidden=!so;if(so)srcOpts()}
   const ln=$("out-line").value,mat=ln==="Job materials",spare=ln==="Spare parts",tech=ln==="Technician / repairs";
   $("mat-box").hidden=!mat;supUpdate(kind==="out"&&mat);$("part-box").hidden=!spare;$("mach-box").hidden=!(spare||tech);
   {const R=itemRows(),many=R.length>1;R.forEach((r,i)=>{fitRow(r);r.querySelector(".item-head").hidden=!many;r.querySelector(".i-n").textContent="Item "+(i+1);r.querySelector(".i-price-box").hidden=!many;r.querySelector(".i-desc-l").textContent=many?"Description of item "+(i+1):"Description (optional)"});
@@ -783,12 +824,59 @@ function hints(){
   $("save-amt").textContent=kind==="stock"?(($("s-qty").value||"0")+" "+(pk?(pi?pi.unit||"":""):$("s-unit").value)):"UGX "+fmt(num($("amt").value));
 }
 const val=id=>$(id).value.trim();
+function has0(x){return inSale().includes(x)}
+$("out-src").addEventListener("change",hints);
+/* the day the money moved: Today, Yesterday or a date up to 31 days back */
+function entryDate(){const w=whenC(),t=new Date();
+  if(w==="Yesterday"){const y=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1);return y.getFullYear()+"-"+pad(y.getMonth()+1)+"-"+pad(y.getDate())}
+  if(w==="Earlier")return $("when-date").value||"";
+  return today()}
+
+/* ---- second look before saving: each question is asked once for an entry; tapping Save again keeps it as it is ----
+   1. the words say another day ("yesterday", "on 17/12/2026", "15 December") but the date is Today
+   2. a cost under "Other business cost" that has its own line (cutting → Subcontractors, boda → Delivery fees, wages, toner …) */
+const MON3=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+const isoD=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+function dateSaid(txt){
+  const t=new Date(),t0=new Date(t.getFullYear(),t.getMonth(),t.getDate()),ok=d=>d<t0&&d>=new Date(t.getFullYear(),t.getMonth(),t.getDate()-31);
+  let m=txt.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+  if(m){const y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):t.getFullYear();let d=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&d>t0)d=new Date(y-1,+m[2]-1,+m[1]);   // in January, 30/12 is last December
+    if(+m[2]>=1&&+m[2]<=12&&d.getDate()===+m[1]&&ok(d))return{d,word:m[0]}}
+  m=txt.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|t|tember|ober|ember)?\b/i);   // "15 December", "1st dec" – not "10 decals"
+  if(m){let d=new Date(t.getFullYear(),MON3.indexOf(m[2].toLowerCase()),+m[1]);if(d>t0)d=new Date(t.getFullYear()-1,d.getMonth(),d.getDate());if(ok(d))return{d,word:m[0]}}
+  m=txt.match(/\b(yesterday|last night)\b/i);
+  return m?{d:new Date(t.getFullYear(),t.getMonth(),t.getDate()-1),word:m[0],yest:true}:null}
+const LINE_HINTS=[[/\b(wages?|salary|salaries|overtime)\b/i,"Wages"],[/\b(yaka|electricity|umeme)\b/i,"Electricity (Yaka)"],
+  [/\b(cutting|binding|binder|laminat\w*|creasing|laser|engrav\w*|framing|outsourc\w*)\b/i,"Subcontractors and casual labour"],
+  [/\b(boda|delivery|delivering|courier|taxi)\b/i,"Delivery fees"],[/\b(toner|ink|reams?|paper|sticker|vinyl|banner|envelopes?|artboard|corex)\b/i,"Job materials"]];
+function secondLook(){
+  const txt=kind==="in"?[val("in-desc"),val("sale-desc"),val("in-client")].join(" "):kind==="out"?[val("out-to"),val("out-why"),val("m-det")].join(" "):[val("p-to"),val("p-purpose")].join(" ");
+  if(whenC()==="Today"&&!$("when-box").hidden){const s=dateSaid(txt);
+    if(s&&!asked.has("d|"+s.word)){asked.add("d|"+s.word);
+      if(s.yest)[...$("when").children].find(b=>b.textContent==="Yesterday").click();
+      else{$("when-date").value=isoD(s.d);[...$("when").children].find(b=>b.textContent==="Earlier").click()}
+      return "You wrote “"+s.word+"”, so the date is now "+s.d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+". If the money moved today, tap Today. Then tap Save again."}}
+  const line=kind==="out"?$("out-line").value:kind==="petty"?$("p-line").value:"";
+  if(line==="Other business cost"){const t2=kind==="out"?val("out-to")+" "+val("out-why"):val("p-to")+" "+val("p-purpose"),have=kind==="out"?[...$("out-line").options].map(o=>o.value):PETTY;
+    for(const [re,ln0] of LINE_HINTS){const ln=kind==="petty"&&ln0==="Subcontractors and casual labour"?"Subcontractor":ln0,w=t2.match(re);
+      if(!w||!have.includes(ln))continue;
+      if(asked.has("l|"+ln))break;asked.add("l|"+ln);
+      return "“"+w[0]+"” usually goes under “"+ln+"” ("+(LINES[ln]||"")+"), not Other business cost – so the plan's buckets stay right. Change “What for” above, or tap Save again to keep it."}}
+  return ""}
 
 $("f").addEventListener("submit",e=>{
   e.preventDefault();
   const amount=num($("amt").value),ip=inPay(),ok=outKey();
   if(kind==="stock")return saveStock();
   if(!amount)return msg($("msg"),"Enter the amount first.",false);
+  {const d=entryDate(),old=new Date(Date.now()-31*864e5);
+   if(!d)return msg($("msg"),"Choose the date it happened.",false);
+   if(d>today())return msg($("msg"),"The date can't be in the future.",false);
+   if(new Date(d+"T12:00")<old)return msg($("msg"),"More than a month ago – ask Phiona or Ernest to enter it.",false)}
+  if(kind==="in"&&isStaff()&&!$("in-desc-box").hidden&&!val("in-desc"))return msg($("msg"),"Write what this money is for – in your own words.",false);
+  if(kind==="out"&&!$("out-src-box").hidden){const s=$("out-src").value;
+    if(!s)return msg($("msg"),"Say which money this came from.",false);
+    if((s==="Float"||s==="Other")&&!val("out-src-note"))return msg($("msg"),s==="Float"?"Write who gave you the money.":"Write where the money came from.",false)}
   if(kind==="in"){
     if(ip.k==="notexact"&&!num($("in-gave").value))return msg($("msg"),"Enter what the client gave.",false);
     if(ip.k!=="full"&&ip.k!=="notexact"&&!val("in-client"))return msg($("msg"),"Write the client's name, so we can follow it up.",false);
@@ -804,7 +892,7 @@ $("f").addEventListener("submit",e=>{
       if(has("Outsourced")&&!num($("os-cost").value))return msg($("msg"),"Type what the outsourced work costs.",false);
       if(has("Bought for resale")&&!val("buy-item"))return msg($("msg"),"Write what was bought to sell on.",false);
       if(has("Bought for resale")&&!num($("buy-cost").value))return msg($("msg"),"Type what we paid for it.",false);
-      if(!val("sale-desc"))return msg($("msg"),"Write the purpose – what the job was.",false)}
+      if(!val("sale-desc"))return msg($("msg"),"Write what this money is for – describe the job.",false)}
   }
   const given=num($("out-given").value);
   if(kind==="out"){
@@ -829,13 +917,16 @@ $("f").addEventListener("submit",e=>{
     if(ln==="Spare parts"&&!val("sp-part"))return msg($("msg"),"Write which spare part.",false);
     if(!$("out-commit-box").hidden&&!$("out-commit").value)return msg($("msg"),"Choose which "+ln+" this is (or Other).",false);
     if(ln==="Technician / repairs"&&!val("out-why"))return msg($("msg"),"Write what the technician did.",false);
+    if(!val("out-to")&&!["Petty cash top-up","MoMo sweep to bank","Bank deposit"].includes(ln))return msg($("msg"),"Write who was paid – for example Boda boda, Cutting machine, Miracle.",false);
   }
-  const t=new Date(),date=today(),at=date+" "+pad(t.getHours())+":"+pad(t.getMinutes()),id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  if(kind==="petty"&&!val("p-to"))return msg($("msg"),"Write who was paid – for example Boda boda, Nanfuka, Cutting machine.",false);
+  {const w=secondLook();if(w)return msg($("msg"),w,false)}
+  const t=new Date(),date=entryDate(),at=today()+" "+pad(t.getHours())+":"+pad(t.getMinutes()),id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   let r;
   if(kind==="in"){
     const noCash=["credit","earlier","kind"].includes(ip.k);
     r={id,type:"in",date,amount:ip.amount,client:val("in-client"),job:val("in-job"),how:noCash?"":inHow(),kind:$("in-kind").value,receipt:val("in-rec"),banked:noCash?"":$("in-bank").value,
-      desc:[($("in-kind").value==="Other"||/^Extra income/.test($("in-kind").value))?val("in-desc"):"",ip.k==="earlier"?"Paid earlier: "+ip.ret:""].filter(Boolean).join(" · "),payType:PAY[ip.k],price:ip.price,jobStatus:ip.job,inReturn:ip.k==="kind"?ip.ret:""};
+      desc:[!$("in-desc-box").hidden?val("in-desc"):"",ip.k==="earlier"?"Paid earlier: "+ip.ret:""].filter(Boolean).join(" · "),payType:PAY[ip.k],price:ip.price,jobStatus:ip.job,inReturn:ip.k==="kind"?ip.ret:""};
     if(ip.k==="notexact"){r.gave=num($("in-gave").value);r.change=ip.change;r.changeStatus=ip.change?(inChange()==="Given now"?"Given":"Owed"):""}
     r.balance=ip.balance;
     if(!$("sale-box").hidden){const SV=inSale(),has=x=>SV.includes(x),U=readUses();r.saleType=SV.join(" + ");r.sources=true;
@@ -854,7 +945,8 @@ $("f").addEventListener("submit",e=>{
     if(!$("out-commit-box").hidden&&$("out-commit").value!=="-")r.commit=$("out-commit").value;
     if(!$("mach-box").hidden)r.machine=val("out-mach");
     if(r.how==="Mixed"){const m=mixParts("out");r.cashPart=m.cash;r.momoPart=m.momo;r.bankPart=m.bank}
-    if(ok===1)r.owed=amount;if(ok===2){r.given=given;r.changeBack=given-amount}}
+    if(ok===1)r.owed=amount;if(ok===2){r.given=given;r.changeBack=given-amount}
+    if(!$("out-src-box").hidden){r.src=$("out-src").value;if(r.src==="Float"||r.src==="Other")r.srcNote=val("out-src-note")}}
   else{const line=$("p-line").value;r={id,type:"petty",date,amount,slip:val("p-slip"),to:val("p-to"),line,bucket:LINES[line],job:val("p-job"),purpose:val("p-purpose")}}
   r.shown=amount;r.at=at;r.by=acct.name;r.status="waiting";
   (r.uses||[]).forEach(u=>{const it=byKey(sKey(u));if(it)it.qty=Math.max(0,it.qty-u.qty)});   // the picker shows what is left at once
@@ -868,7 +960,7 @@ $("f").addEventListener("submit",e=>{
 
 ["input","change"].forEach(t=>$("f").addEventListener(t,()=>{if($("msg").classList.contains("bad"))$("msg").textContent=""}));   // an old error goes once the form is changed
 /* ---- clear the whole form after a save (keeps the Money in / out / petty / stock tab) ---- */
-function resetForm(){supElse=false;supAuto="";
+function resetForm(){supElse=false;supAuto="";asked.clear();
   document.querySelectorAll("#f input").forEach(i=>{if(i.type==="checkbox")i.checked=false;else i.value=""});
   document.querySelectorAll("#f select").forEach(s=>{s.selectedIndex=0});
   if([...$("out-line").options].some(o=>o.value==="Job materials"))$("out-line").value="Job materials";
@@ -925,9 +1017,10 @@ async function sync(){
     for(const part of parts){
       const j=await api({action:"save",user:acct.name,token:acct.token,entries:part});
       const ok=new Set(j.saved||[]),bad={},dup={};(j.refused||[]).forEach(x=>{bad[x.id]=x.why;if(x.dup)dup[x.id]=1});
-      part.forEach(r=>{if(ok.has(r.id)){r.status="sent";if(r.photo){delete r.photo;r.hasPhoto=1}}else if(bad[r.id]){r.status="refused";r.why=bad[r.id];r.dup=!!dup[r.id];nBad++}else nLeft++});
+      part.forEach(r=>{if(ok.has(r.id)){r.status="sent";r.sentAt=Date.now();if(r.photo){delete r.photo;r.hasPhoto=1}}else if(bad[r.id]){r.status="refused";r.why=bad[r.id];r.dup=!!dup[r.id];nBad++}else nLeft++});
       store();
     }
+    if(isStaff()&&q.some(r=>r.status==="sent")){loadNudge();quietNote()}
     if(nBad)msg($("s-msg"),nBad+" entr"+(nBad===1?"y was":"ies were")+" not accepted – see the reason in the list below."+(nLeft?" "+nLeft+" still waiting to send.":""),false);
     else if(nLeft)msg($("s-msg"),nLeft+" entr"+(nLeft===1?"y is":"ies are")+" still waiting to send – will try again.",false);
     else msg($("s-msg"),"All sent.",true);
@@ -966,7 +1059,8 @@ async function loadHistory(force){
       if(!r){data.push(e);ch++;return}
       if(r.status!=="sent")return;                                   // waiting or refused on this phone: the phone's copy stays
       if(e.corr&&r.corr!==e.corr){r.corr=e.corr;ch++}
-      if(num(r.amount)!==num(e.amount)){r.amount=e.amount;if(e.shown!=null)r.shown=e.shown;ch++}});
+      if(num(r.amount)!==num(e.amount)){r.amount=e.amount;if(e.shown!=null)r.shown=e.shown;ch++}
+      if(e.how&&r.how!==e.how){r.how=e.how;ch++}});                // a "paid by the wrong way" fix made by an admin
     if(ch){store();renderMine()}}catch(err){}
 }
 function renderMine(){
@@ -978,7 +1072,7 @@ function renderMine(){
   const mine=(mineWho?others.slice():data.filter(r=>r.by===acct.name)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.id.localeCompare(a.id));
   const w=mine.filter(r=>r.status==="waiting").length;
   $("queue").textContent=w?w+" entr"+(w===1?"y is":"ies are")+" waiting to send.":"Everything is in the shared sheet.";
-  const li=r=>{const t=r.type==="stock"?"Stock · "+r.what+" · "+r.material+(r.size?" "+r.size:""):r.type==="in"?"In · "+(r.client||r.kind):r.type==="out"?"Out · "+r.line+(r.material?" ("+r.material+")":r.part?" ("+r.part+")":""):"Petty · "+r.line;const st=r.status==="sent"?"sent":r.status==="refused"?"NOT ACCEPTED: "+(r.why||""):"waiting";return "<li><span>"+esc(t)+"</span><span class=a>"+(r.type==="stock"?esc(r.qty+" "+(r.unit||"")):fmt(r.shown??r.amount))+"</span><span class=d>"+esc((mineWho==="*"?r.by+" · ":"")+(r.at||r.date)+" · "+st)+"</span>"+(r.dup&&r.status==="refused"?"<button class=x data-nd='"+esc(r.id)+"'>Not the same – send</button>":"")+(r.status!=="sent"?"<button class=x data-del='"+esc(r.id)+"'>Delete</button>":r.corr?"<span class=d style='text-align:right'>"+esc(r.corr)+"</span>":"<button class=fix data-fix='"+esc(r.id)+"'>"+(acct.perm.totals?"Fix":"Report a mistake")+"</button>")+"</li>"};
+  const li=r=>{const t=r.type==="stock"?"Stock · "+r.what+" · "+r.material+(r.size?" "+r.size:""):r.type==="in"?"In · "+(r.client||r.kind):r.type==="out"?"Out · "+r.line+(r.material?" ("+r.material+")":r.part?" ("+r.part+")":""):"Petty · "+r.line;const st=r.status==="sent"?"sent":r.status==="refused"?"NOT ACCEPTED: "+(r.why||""):"waiting";return "<li><span>"+esc(t)+"</span><span class=a>"+(r.type==="stock"?esc(r.qty+" "+(r.unit||"")):fmt(r.shown??r.amount))+"</span><span class=d>"+esc((mineWho==="*"?r.by+" · ":"")+(r.at||r.date)+" · "+st)+"</span>"+(r.dup&&r.status==="refused"?"<button class=x data-nd='"+esc(r.id)+"'>Not the same – send</button>":"")+(r.status!=="sent"?"<button class=x data-del='"+esc(r.id)+"'>Delete</button>":r.corr?"<span class='d cn'>"+esc(r.corr)+"</span>":"<button class=fix data-fix='"+esc(r.id)+"'>"+(acct.perm.totals?"Fix":"Report a mistake")+"</button>")+"</li>"};
   /* weekly folders: this week open, older weeks folded away */
   const wk=d=>{const t=new Date(d+"T12:00"),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(t.getDay()+6)%7);return ymd(m)};
   const nowWk=wk(ymd(new Date())),short=d=>new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
@@ -1010,27 +1104,33 @@ function openFix(r){
   if(!r)return;
   const admin=acct.perm.totals,stk=r.type==="stock",what=stk?String(r.what||"").replace(/^Stock · /,""):r.type==="in"?(r.client||r.kind):r.line,unit=r.unit||"";
   const fig=stk?r.qty:num(r.shown??r.amount),noMoney=!stk&&!num(r.amount)&&fig>0;   // credit / owed / in-kind: the figure is what is owed, no money moved
-  sheet('<h2 style="margin-top:0">'+(admin?"Fix this entry":"Report a mistake")+'</h2><p class="hint" style="margin-top:0">'+esc((r.at||r.date)+" · "+what+" · "+(stk?fig+" "+unit:fmt(fig)+" UGX"+(noMoney?" (no money paid yet)":"")))+'</p>'+
-    '<label>What is wrong?</label><div class="chips" id="fx-kind"><button type="button">'+(stk?"Wrong quantity":"Wrong amount")+'</button><button type="button">Cancel this entry</button><button type="button">Something else</button></div>'+
+  const hw=(r.type==="in"||r.type==="out")&&r.how?String(r.how):"",hwShort=/^Bank/.test(hw)?"Bank":hw;   // money that moved has a method that can be wrong
+  sheet('<h2 style="margin-top:0">'+(admin?"Fix this entry":"Report a mistake")+'</h2><p class="hint" style="margin-top:0">'+esc((r.at||r.date)+" · "+what+" · "+(stk?fig+" "+unit:fmt(fig)+" UGX"+(noMoney?" (no money paid yet)":""))+(hw?" · "+hw:""))+'</p>'+
+    '<label>What is wrong?</label><div class="chips" id="fx-kind"><button type="button">'+(stk?"Wrong quantity":"Wrong amount")+'</button>'+(hw?'<button type="button">Paid by the wrong way</button>':'')+'<button type="button">Cancel this entry</button><button type="button">Something else</button></div>'+
     '<div id="fx-amt-box"><label for="fx-amt" id="fx-amt-l">'+(stk?"Correct quantity ("+esc(unit)+")":"Correct amount (UGX)")+'</label><input id="fx-amt" class="'+(stk?"":"amt")+'" inputmode="decimal" autocomplete="off"></div>'+
+    (hw?'<div id="fx-how-box" hidden><label id="fx-how-l">It says '+esc(hw)+'. How was it really paid?</label><div class="chips" id="fx-how" role="group" aria-labelledby="fx-how-l">'+["Cash","MoMo","Bank"].filter(x=>x!==hwShort).map(x=>'<button type="button">'+x+'</button>').join("")+'</div></div>':'')+
     '<label for="fx-note">'+(admin?"Note (optional)":"Explain the mistake")+'</label><input id="fx-note" autocomplete="off" placeholder="e.g. typed an extra zero">'+
-    (admin?'<p class="hint">As an admin, a wrong amount or a cancel is changed in the sheet at once.</p>':'<p class="hint">An admin will check and fix it. The old figure is kept on record.</p>')+
+    (admin?'<p class="hint">As an admin, a wrong amount, payment method or a cancel is changed in the sheet at once.</p>':'<p class="hint">An admin will check and fix it. The old figure is kept on record.</p>')+
     '<button class="btn" id="fx-go">'+(admin?"Save fix":"Send report")+'</button><button class="btn ghost" data-close>Cancel</button><p class="msg" id="fx-msg" role="status"></p>');
-  let kind="amount";const map={"Wrong amount":"amount","Wrong quantity":"amount","Cancel this entry":"cancel","Something else":"other"};
-  [...$("fx-kind").children].forEach(b=>b.onclick=()=>{kind=map[b.textContent];[...$("fx-kind").children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("fx-amt-box").hidden=kind==="cancel";$("fx-amt-l").textContent=(stk?"Correct quantity":"Correct amount (UGX)")+(kind==="other"?" – if it is wrong too (optional)":"")});
+  let kind="amount",how="";const map={"Wrong amount":"amount","Wrong quantity":"amount","Paid by the wrong way":"how","Cancel this entry":"cancel","Something else":"other"};
+  [...$("fx-kind").children].forEach(b=>b.onclick=()=>{kind=map[b.textContent];[...$("fx-kind").children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("fx-amt-box").hidden=kind==="cancel"||kind==="how";if(hw)$("fx-how-box").hidden=kind!=="how";
+    $("fx-amt-l").textContent=(stk?"Correct quantity":"Correct amount (UGX)")+(kind==="other"?" – if it is wrong too (optional)":"");$("fx-note").placeholder=kind==="how"?"e.g. paid cash, not MoMo":"e.g. typed an extra zero"});
+  if(hw)[...$("fx-how").children].forEach(b=>b.onclick=()=>{how=b.textContent;[...$("fx-how").children].forEach(x=>x.setAttribute("aria-pressed",x===b))});
   $("fx-kind").children[0].click();
   if(!stk)$("fx-amt").addEventListener("input",()=>{const n=num($("fx-amt").value);$("fx-amt").value=liveAmt($("fx-amt").value)});
   $("fx-go").onclick=async()=>{
-    const amount=stk?parseFloat($("fx-amt").value)||0:num($("fx-amt").value),note=$("fx-note").value.trim();
+    const amount=kind==="how"?0:stk?parseFloat($("fx-amt").value)||0:num($("fx-amt").value),note=$("fx-note").value.trim();
     if(kind==="amount"&&!(amount>0))return msg($("fx-msg"),stk?"Enter the correct quantity.":"Enter the correct amount.",false);
+    if(kind==="how"&&!how)return msg($("fx-msg"),"Tap how it was really paid: "+["Cash","MoMo","Bank"].filter(x=>x!==hwShort).join(" or ")+".",false);
     if(!admin&&!note)return msg($("fx-msg"),"Explain what is wrong.",false);
     $("fx-go").disabled=true;
     try{
-      const j=await api({action:"correct",user:acct.name,token:acct.token,entryId:r.id,problem:kind,newAmount:amount,note});
+      const j=await api({action:"correct",user:acct.name,token:acct.token,entryId:r.id,problem:kind,newAmount:amount,newHow:how,note});
       if(j.done){if(kind==="cancel"){r.corr="Cancelled";if(stk)r.qty=0;else{r.amount=0;r.shown=0}}
         else if(kind==="amount"){r.corr="Fixed: was "+(stk?fig+" "+unit:fmt(fig));if(stk)r.qty=j.now;else{if(!j.owed)r.amount=j.now;r.shown=j.now}}
+        else if(kind==="how"){r.corr="Fixed: was paid by "+hw;r.how=j.how||how;delete r.cashPart;delete r.momoPart;delete r.bankPart}
         else r.corr="Checked"}
-      else r.corr="Correction requested"+(amount>0&&kind!=="cancel"?": "+(stk?amount+" "+unit:fmt(amount)):kind==="cancel"?": cancel":"")+(note?" – "+note:"");
+      else r.corr="Correction requested"+(kind==="how"?": paid by "+how+", not "+hw:amount>0&&kind!=="cancel"?": "+(stk?amount+" "+unit:fmt(amount)):kind==="cancel"?": cancel":"")+(note?" – "+note:"");
       store();closeSheet();renderMine();if(r.after){r.after();msg($("r-msg"),j.done?"Fixed in the shared sheet. Approve it when it looks right.":"Saved.",true)}else msg($("s-msg"),j.done?"Fixed in the shared sheet.":"Report sent to the admins.",true);
     }catch(err){msg($("fx-msg"),err.server?err.message:"No internet – try again when you're online.",false)}
     finally{const b=$("fx-go");if(b)b.disabled=false}
@@ -1133,8 +1233,8 @@ function renderFixes(){
     const c=box.children[i],inp=c.querySelector("input");
     c.querySelector(".t").textContent=f.problem+" – from "+f.by;
     c.querySelector(".e").textContent=f.entry+(f.at?" · reported "+f.at:"");
-    c.querySelector(".n").textContent=(f.old||f.amount?"Was "+fmt(f.old)+(f.amount&&f.problem!=="Cancel entry"?" → correct "+fmt(f.amount):"")+". ":"")+"Reason: "+(f.note||"–");
-    if(f.problem==="Cancel entry")c.querySelector(".amtbox").hidden=true;else inp.value=f.amount?fmt(f.amount):"";
+    c.querySelector(".n").textContent=(f.problem==="Paid by the wrong way"?"Should be "+(f.how||"?")+" (amount "+fmt(f.old)+" stays). ":f.old||f.amount?"Was "+fmt(f.old)+(f.amount&&f.problem!=="Cancel entry"?" → correct "+fmt(f.amount):"")+". ":"")+"Reason: "+(f.note||"–");
+    if(f.problem==="Cancel entry"||f.problem==="Paid by the wrong way")c.querySelector(".amtbox").hidden=true;else inp.value=f.amount?fmt(f.amount):"";
     if(f.problem==="Something else")c.querySelector("label").textContent="New amount (leave empty if the amount is right)";if(f.problem==="Wrong quantity")c.querySelector("label").textContent="Correct quantity";
     inp.addEventListener("input",()=>{const n=num(inp.value);inp.value=liveAmt(inp.value)});
     const act=async(decision,btn)=>{
@@ -1515,13 +1615,15 @@ function setBadge(id,n){const b=$(id);if(!b)return;b.hidden=!n;b.textContent=n||
 async function boot(){
   if(!acct)return;
   try{
-    const j=await api({action:"boot",user:acct.name,token:acct.token});
+    const t0=Date.now(),j=await api({action:"boot",user:acct.name,token:acct.token});
     const changed=JSON.stringify(acct.perm)!==JSON.stringify(j.user);
     acct.perm=j.user;keep("me-acct",acct);
     if(changed)start();
     setBadge("owed-badge",j.pending);if(j.prices){prices=j.prices;keep("me-prices",prices);hints()}if(j.suppliers){suppliers=j.suppliers;keep("me-sup",suppliers);hints()}
     if(j.commits){commits=j.commits;keep("me-commits",commits);hints()}
     if(acct.perm.totals)loadTodo(true);
+    else{if(j.nudge)gotNudge(j.nudge,t0);else loadNudge()}
+    planNotes();
     if(acct.perm.totals){fixCount=j.fixes||0;setBadge("fix-badge",(j.fixes||0)+(j.review||0));if(j.alerts)gotAlerts(j.alerts)}
   }catch(err){if(err.server&&(err.signin||/switched off/.test(err.message))){acct=null;try{localStorage.removeItem("me-acct")}catch(e){}start();msg($("l-msg"),err.message,false)}}
 }
@@ -1556,6 +1658,238 @@ function payDue(d){
     catch(err){msg($("pd-msg"),err.server?err.message:"No internet.",false);$("pd-go").disabled=false}}
 }
 
+/* ---- v23: follow-through and reminders for staff ----
+   Money in shows what it was for and where the cash went; money out shows which money it came from.
+   Staff on Strict (Users tab, Reminders column) also get phone reminders, Check my day questions and Close my day.
+   Nothing here writes to the money tabs except the follow-up columns of the person's own entries. */
+function gotNudge(n,t0){if(!n||!n.ok)return;n.t=t0||Date.now();n.d=today();nud=n;ndDone={};keep("me-nudge",nud);keep("me-nddone",ndDone);renderNudge();planNotes()}
+let ndBusy=0;
+async function loadNudge(){if(!isStaff()||ndBusy)return;ndBusy=1;const t0=Date.now();try{gotNudge(await api({action:"nudge",user:acct.name,token:acct.token}),t0)}catch(e){}finally{ndBusy=0}}
+/* items still open: from the sheet, less what was finished on this phone since, plus entries still waiting to send */
+function ndItems(){
+  if(!acct)return[];
+  const L=(nud&&nud.d&&acct&&nud.items?nud.items:[]).filter(i=>!ndDone[i.key]).map(i=>Object.assign({},i));
+  L.forEach(i=>{if(i.kind!=="trail")return;const sp=data.filter(r=>r.type==="out"&&r.by===acct.name&&r.src===i.id&&newer(r)).reduce((a,r)=>a+num(r.amount),0);
+    if(sp){i.amount=Math.max(0,i.amount-sp);i.title='"'+i.label+'": '+fmt(i.amount)+" not yet explained"}});
+  const w=data.filter(r=>r.by===acct.name&&r.status==="waiting").length;
+  const out=L.filter(i=>i.kind!=="trail"||i.amount>0);
+  if(w)out.unshift({key:"send",kind:"send",title:w+" entr"+(w===1?"y":"ies")+" not sent yet",sub:"Saved on this phone only. Send them so the sheet has them.",level:"warn",days:0});
+  return out;
+}
+/* money in that this person can say a payment came from */
+function srcList(){
+  if(!acct)return[];
+  const L=[],seen={};
+  (nud&&nud.openList||[]).forEach(x=>{seen[x.id]=1;L.push({id:x.id,label:x.label,date:x.date,open:x.open})});
+  data.forEach(r=>{if(r.type!=="in"||r.by!==acct.name||seen[r.id]||!newer(r))return;
+    const c=r.how==="Cash"?num(r.amount):r.how==="Mixed"?num(r.cashPart):0;if(!c)return;
+    L.push({id:r.id,label:r.desc||r.client||"Money in",date:r.date,open:c})});
+  L.forEach(x=>{x.open-=data.filter(r=>r.type==="out"&&r.src===x.id&&newer(r)).reduce((a,r)=>a+num(r.amount),0)});
+  return L.filter(x=>x.open>0);
+}
+function srcOpts(){
+  const s=$("out-src"),v=s.value,L=srcList();
+  s.innerHTML='<option value="">Choose…</option>'+(L.length?'<optgroup label="Money in you received">'+L.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.label+" · "+fmt(x.open)+" left · "+niceDate(x.date))+'</option>').join("")+'</optgroup>':"")+
+    '<optgroup label="Not from a money in">'+SRC_OTHER.map(o=>'<option value="'+o[0]+'">'+esc(o[1])+'</option>').join("")+'</optgroup>';
+  if([...s.options].some(o=>o.value===v))s.value=v;
+  const sv=s.value,isIn=sv&&!SRC_OTHER.some(o=>o[0]===sv);
+  $("out-src-note-box").hidden=!(sv==="Float"||sv==="Other");
+  $("out-src-note-box").querySelector("label").textContent=sv==="Float"?"Who gave you the money, and when?":"Say where the money came from";
+  $("out-src-hint").textContent=isIn?"This payment is linked to that money in – it shows where the money went.":L.length?"":"No money in waiting to be explained. Choose where this money came from.";
+}
+function goAdd(k,o){o=o||{};show("add");setKind(k);
+  if(k==="out"){if(o.pay&&[...$("out-pay").options].some(x=>x.value===o.pay))$("out-pay").value=o.pay;
+    if(o.line&&[...$("out-line").options].some(x=>x.value===o.line))$("out-line").value=o.line;hints();
+    if(o.src){srcOpts();$("out-src").value=o.src;srcOpts()}}
+  if(k==="stock"&&o.what){const b=[...$("s-what").children].find(x=>x.textContent===o.what);if(b)b.click()}
+  hints();if(o.say)msg($("msg"),o.say,true);if(k!=="stock")$("amt").focus()}
+const PRAISE=["Well done, {n} – everything is followed through!","All clear, {n}. That is how it is done.","Nothing open, {n}. Thank you for keeping it tidy!","Brilliant, {n} – every shilling is explained.","Clean list, {n}. Phiona and Ernest can see it too."];
+const say=(t)=>t.replace(/\{n\}/g,first());
+function renderNudge(){
+  const box=$("nd");if(!box)return;
+  if(!isStaff()){box.hidden=true;return}
+  box.hidden=false;
+  const I=ndItems(),n=I.length,st=nud&&nud.d===today()?nud:null,wk=st&&st.week||{workdays:0,closed:0},strict=isStrict();
+  const closedToday=!!(st&&st.today&&st.today.closed)||load("me-closed","")===today(),streak=st?st.streak||0:0;
+  const pct=strict?(wk.workdays?Math.round(100*wk.closed/wk.workdays):0):(n?Math.max(10,100-n*20):100);
+  $("nd-ring").style.setProperty("--p",pct);$("nd-streak").innerHTML=streak+"<small>day"+(streak===1?"":"s")+"</small>";
+  $("nd-ring").title=strict?"Days closed in a row":"Days closed in a row";
+  const bad=I.filter(i=>i.level==="bad").length;
+  const mineT=data.filter(r=>r.by===acct.name&&String(r.at||"").startsWith(today())),tN=st&&st.today?st.today.n+mineT.filter(newer).length:mineT.length;
+  const nowD=new Date(),quiet=strict&&!n&&!tN&&!closedToday&&nowD.getDay()!==0&&nowD.getHours()>=10;   // nothing entered yet: no praise for that
+  $("nd-t").textContent=n?first()+", "+n+" thing"+(n===1?"":"s")+" to finish":quiet?say("{n}, nothing entered yet today"):say(PRAISE[nowD.getDate()%PRAISE.length]);
+  $("nd-t").style.color=bad?"var(--bad)":n||quiet?"":"var(--ok)";
+  $("nd-check").className=quiet?"hot":"";
+  $("nd-s").textContent=(strict?"Entries today: "+tN+" · "+(closedToday?"day closed ✓":"day not closed yet"):n?"Tap My reminders to finish them.":"Keep entering as it happens.")+
+    (bad?" · "+bad+" overdue – Phiona and Ernest can see "+(bad===1?"it":"them"):"")+(notesOff?" · Reminders are switched off on this phone: allow notifications for Money Entry in the phone settings.":"");
+  $("nd-rem").textContent="My reminders"+(n?" ("+n+")":"");$("nd-rem").className=n?"hot":"";
+  $("nd-check").textContent=ckPos&&ckPos.d===today()&&ckPos.i>0?"Continue check ("+(ckPos.i+1)+")":"Check my day";
+  $("nd-close").hidden=!strict&&!n;$("nd-close").textContent=closedToday?"Day closed ✓":"Close my day";
+}
+const TONE={info:"Please finish this today.",warn:"From yesterday – finish it now, please.",bad:"Overdue – Phiona and Ernest can see this with your name until it is done."};
+const TONE_N={info:"Please finish this when you can.",warn:"From yesterday – please finish it.",bad:"Overdue – please finish it today."};
+function openRemind(){
+  const I=ndItems(),strict=isStrict();
+  if(!I.length){sheet('<h2 style="margin-top:0">My reminders</h2><div class="praise">'+esc(say(PRAISE[new Date().getDay()%PRAISE.length]))+'</div><button class="btn ghost" data-close>Close</button>');return}
+  sheet('<h2 style="margin-top:0">My reminders</h2><p class="hint" style="margin-top:0">'+(strict?"Finish each one, or give the reason. ":"")+'These are only reminders – nothing here changes your entries until you save.</p><div id="rm-list"></div><button class="btn ghost" data-close>Close</button><p class="msg" id="rm-msg" role="status"></p>');
+  $("rm-list").innerHTML=I.map((i,k)=>{const left=2-(i.snoozes||0);
+    let a="";
+    if(i.kind==="send")a='<button type="button" class="go" data-a="send">Send now</button>';
+    if(i.kind==="trail")a='<button type="button" class="go" data-a="spent">I spent it – add money out</button><button type="button" data-a="handed">Put in drawer / handed over / banked</button><button type="button" data-a="still">Still with me</button>';
+    if(i.kind==="nodesc")a='<input id="rm-d'+k+'" autocomplete="off" placeholder="e.g. 50 T-shirts printed for St Mary\'s – deposit" style="margin:0 0 6px"><button type="button" class="go" data-a="desc">Save</button>';
+    if(i.kind==="nosrc")a='<select id="rm-s'+k+'" style="margin:0 0 6px"></select><input id="rm-n'+k+'" autocomplete="off" placeholder="Say where it came from (if not a money in)" style="margin:0 0 6px"><button type="button" class="go" data-a="src">Save</button>';
+    if(i.kind!=="send"){if(strict){if(left>0)a+='<button type="button" data-a="later">Later ('+left+' left)</button>';a+='<button type="button" data-a="why">Give the reason</button>'}else a+='<button type="button" data-close>Later</button>'}
+    return '<div class="rm '+(i.level||"info")+'" data-k="'+k+'"><b>'+esc(i.title)+'</b><div class="d">'+esc(i.sub||"")+'</div>'+(i.kind!=="send"?'<p class="tone">'+esc((strict?TONE:TONE_N)[i.level||"info"])+(i.reason?" Reason given: "+i.reason:"")+(strict&&left<=0?" Put off twice – fix it now or give the reason.":"")+'</p>':"")+'<div class="acts">'+a+'</div></div>'}).join("");
+  I.forEach((i,k)=>{if(i.kind==="nosrc"){const s=$("rm-s"+k),L=srcList();s.innerHTML='<option value="">Where did it come from?</option>'+L.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.label+" · "+fmt(x.open)+" left")+'</option>').join("")+SRC_OTHER.map(o=>'<option value="'+o[0]+'">'+esc(o[1])+'</option>').join("")}});
+  $("rm-list").querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSheet);
+  $("rm-list").querySelectorAll("button[data-a]").forEach(b=>b.onclick=async()=>{
+    const el=b.closest(".rm"),k=+el.dataset.k,i=I[k],a=b.dataset.a,M=$("rm-msg");
+    const done=t=>{ndDone[i.key]=1;keep("me-nddone",ndDone);el.classList.add("done");el.querySelector(".acts").innerHTML='<span class="hint">'+esc(t)+'</span>';renderNudge()};
+    const call=async(body,t)=>{b.disabled=true;try{await api(Object.assign({user:acct.name,token:acct.token},body));done(t);return true}catch(err){msg(M,err.server?err.message:"No internet – try again.",false);b.disabled=false;return false}};
+    if(a==="send"){closeSheet();return sync()}
+    if(a==="spent"){closeSheet();return goAdd("out",{src:i.id,say:"Linked to \""+i.label+"\". Type what was spent, then Save."})}
+    if(a==="handed")return followSheet(i);
+    if(a==="still")return reasonSheet(i,"Why is the money still with you, and when will you hand it over?",true);
+    if(a==="why")return reasonSheet(i,"Why can't this be finished now?",false);
+    if(a==="desc"){const d=$("rm-d"+k).value.trim();if(!d)return msg(M,"Write what the money is for.",false);return call({action:"describe",id:i.id,desc:d},"Saved ✓")}
+    if(a==="src"){const s=$("rm-s"+k).value,nt=$("rm-n"+k).value.trim();if(!s)return msg(M,"Choose where the money came from.",false);if((s==="Float"||s==="Other")&&!nt)return msg(M,"Write who gave you the money or where it came from.",false);return call({action:"linksrc",id:i.id,src:s,note:nt},"Saved ✓")}
+    if(a==="later"){b.disabled=true;try{await api({action:"remind",user:acct.name,token:acct.token,what:"snooze",item:i.key,id:"sz-"+i.key+"-"+(i.snoozes||0)});
+        if(nud&&nud.items){const x=nud.items.find(y=>y.key===i.key);if(x)x.snoozes=(x.snoozes||0)+1;keep("me-nudge",nud)}
+        el.querySelector(".acts").innerHTML='<span class="hint">OK – you will be reminded again. '+(1-(i.snoozes||0)>0?"You can put it off once more.":"Next time it must be finished or explained.")+'</span>'}
+      catch(err){msg(M,err.server?err.message:"No internet – try again.",false);b.disabled=false}}
+  });
+}
+function followSheet(i){
+  sheet('<h2 style="margin-top:0">Where did the money go?</h2><p class="hint" style="margin-top:0">'+esc(i.label)+' · '+fmt(i.amount)+' not yet explained</p>'+
+    '<div class="chips" id="fu-how" role="group"><button type="button" aria-pressed="false" data-v="drawer">Put in the cash drawer</button><button type="button" aria-pressed="false" data-v="handed">Handed to Phiona / Ernest</button><button type="button" aria-pressed="false" data-v="banked">Banked / sent to company MoMo</button></div>'+
+    '<div id="fu-to-box" hidden><label for="fu-to">Handed to</label><input id="fu-to" autocomplete="off" placeholder="Phiona or Ernest"></div>'+
+    '<label for="fu-amt">How much (UGX)</label><input id="fu-amt" class="amt" inputmode="numeric" autocomplete="off" value="'+fmt(i.amount)+'">'+
+    '<label for="fu-note">Note (optional)</label><input id="fu-note" autocomplete="off" placeholder="e.g. deposit slip 1234">'+
+    '<button class="btn" id="fu-go">Save</button><button class="btn ghost" data-close>Cancel</button><p class="msg" id="fu-msg" role="status"></p>');
+  let how="";[...$("fu-how").children].forEach(b=>b.onclick=()=>{how=b.dataset.v;[...$("fu-how").children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("fu-to-box").hidden=how!=="handed"});
+  $("fu-amt").addEventListener("input",()=>{$("fu-amt").value=liveAmt($("fu-amt").value)});
+  const ref="fu-"+Date.now().toString(36);
+  $("fu-go").onclick=async()=>{const a=num($("fu-amt").value);if(!how)return msg($("fu-msg"),"Tap where the money went.",false);if(!a)return msg($("fu-msg"),"Type the amount.",false);
+    $("fu-go").disabled=true;
+    try{const j=await api({action:"followup",user:acct.name,token:acct.token,id:i.id,how,to:val("fu-to"),amount:a,note:val("fu-note"),ref});
+      if(!j.left)ndDone[i.key]=1;keep("me-nddone",ndDone);closeSheet();loadNudge();msg($("h-msg")||$("msg"),"Saved: "+fmt(a)+(j.left?" – "+fmt(j.left)+" still to explain.":" – this money in is followed through ✓"),true)}
+    catch(err){msg($("fu-msg"),err.server?err.message:"No internet – try again.",false);$("fu-go").disabled=false}};
+}
+function reasonSheet(i,q,still){
+  sheet('<h2 style="margin-top:0">'+esc(q)+'</h2><p class="hint" style="margin-top:0">'+esc(i.title)+'</p><label for="rs-t">Reason</label><input id="rs-t" autocomplete="off">'+
+    '<p class="hint">Phiona and Ernest see the reason in the 7pm email. The reminder stays until it is finished.</p><button class="btn" id="rs-go">Send the reason</button><button class="btn ghost" data-close>Cancel</button><p class="msg" id="rs-msg" role="status"></p>');
+  const ref="rs-"+Date.now().toString(36);
+  $("rs-go").onclick=async()=>{const t=val("rs-t");if(!t)return msg($("rs-msg"),"Write the reason.",false);$("rs-go").disabled=true;
+    try{if(still)await api({action:"followup",user:acct.name,token:acct.token,id:i.id,how:"still",note:t,ref});else await api({action:"remind",user:acct.name,token:acct.token,what:"reason",item:i.key,answer:t,id:ref});
+      if(nud&&nud.items){const x=nud.items.find(y=>y.key===i.key);if(x)x.reason=t;keep("me-nudge",nud)}closeSheet();renderNudge()}
+    catch(err){msg($("rs-msg"),err.server?err.message:"No internet – try again.",false);$("rs-go").disabled=false}};
+}
+/* Check my day: short yes / no questions; a Yes opens the right form */
+function ckQs(){const p=acct.perm,Q=[];
+  if(p.in)Q.push({q:"Did a client pay you today – cash, MoMo or bank?",s:"client paid",go:()=>goAdd("in",{say:"Type what the client paid and what it was for."})});
+  if(p.out)Q.push({q:"Did you buy anything for a job – materials, transport, boda?",s:"bought for a job",go:()=>goAdd("out",{line:"Job materials",say:"Choose what it was for, type the amount, then Save."})});
+  if(p.out)Q.push({q:"Did you pay anyone – casual labour, a supplier, a technician?",s:"paid someone",go:()=>goAdd("out",{say:"Choose what it was for and who you paid."})});
+  if(p.out)Q.push({q:"Did you give out money and you are waiting for the change to come back?",s:"waiting for change",go:()=>goAdd("out",{pay:"Paid – waiting for change to come back",say:"Type what was spent and the money given out."})});
+  Q.push({q:"Did you take stock out of the store for a job?",s:"took stock",go:()=>goAdd("stock",{what:"Used"})});
+  if(p.in)Q.push({q:"Open today's MoMo messages. Is there one that is not entered here?",s:"MoMo not entered",go:()=>goAdd("in",{say:"Enter the MoMo payment."})});
+  Q.push({q:"Any receipts or slips in your pocket or bag that are not entered?",s:"slips not entered",go:()=>goAdd(p.out?"out":"in",{say:"Enter each slip, then come back to Check my day."})});
+  return Q}
+function openCheck(){
+  const Q=ckQs();let i=ckPos&&ckPos.d===today()?Math.min(ckPos.i,Q.length-1):0;
+  const ref=today()+"-"+Date.now().toString(36);
+  const step=()=>{ckPos={d:today(),i};keep("me-ck",ckPos);renderNudge();
+    sheet('<p class="qn">Check my day · question '+(i+1)+' of '+Q.length+'</p><p class="q">'+esc(Q[i].q)+'</p><div class="yn"><button class="btn" id="ck-y">Yes</button><button class="btn ghost" id="ck-n">No</button></div><button class="btn ghost" data-close>Stop for now</button>');
+    $("ck-y").onclick=()=>{api({action:"remind",user:acct.name,token:acct.token,what:"checkin",answer:"Yes: "+Q[i].s,id:ref+"-"+i}).catch(()=>{});ckPos={d:today(),i:i+1<Q.length?i+1:i};keep("me-ck",ckPos);closeSheet();Q[i].go()};
+    $("ck-n").onclick=()=>{i++;if(i<Q.length)return step();
+      ckPos=null;keep("me-ck",null);api({action:"remind",user:acct.name,token:acct.token,what:"checkin",answer:"No to all – everything entered",id:ref+"-all"}).catch(()=>{});
+      sheet('<h2 style="margin-top:0">All checked ✓</h2><div class="praise">'+esc(say("Thank you, {n}. Everything for today is entered."))+'</div>'+(isStrict()?'<button class="btn" id="ck-close">Close my day now</button>':"")+'<button class="btn ghost" data-close>Done</button>');
+      if($("ck-close"))$("ck-close").onclick=openClose;renderNudge()}};
+  step();
+}
+/* Close my day: what the person holds now against what their entries say */
+function openClose(){
+  const ex=srcList().reduce((a,x)=>a+x.open,0),w=data.filter(r=>r.by===acct.name&&r.status==="waiting").length;
+  sheet('<h2 style="margin-top:0">Close my day</h2><p class="hint" style="margin-top:0">Count only work money – money from clients or given to you for jobs. Not your own money.</p>'+
+    (w?'<p class="due owed">'+w+' entr'+(w===1?"y":"ies")+' not sent yet – they will be sent first.</p>':"")+
+    '<label for="cd-cash">Work cash with you now (UGX)</label><input id="cd-cash" class="amt" inputmode="numeric" autocomplete="off" placeholder="0">'+
+    '<label for="cd-momo">Work money on your own MoMo now (UGX)</label><input id="cd-momo" class="amt" inputmode="numeric" autocomplete="off" placeholder="0">'+
+    '<label for="cd-note">Note (optional)</label><input id="cd-note" autocomplete="off">'+
+    '<div id="cd-res"></div><button class="btn" id="cd-go">Close my day</button><button class="btn ghost" data-close>Cancel</button><p class="msg" id="cd-msg" role="status"></p>');
+  ["cd-cash","cd-momo"].forEach(i=>$(i).addEventListener("input",()=>{const n=num($(i).value);$(i).value=n||$(i).value.trim()==="0"?fmt(n):""}));
+  const ref="cd-"+Date.now().toString(36);
+  $("cd-go").onclick=async()=>{
+    if($("cd-cash").value.trim()===""&&$("cd-momo").value.trim()==="")return msg($("cd-msg"),"Type the cash with you (0 if none).",false);
+    const b=$("cd-go");b.disabled=true;msg($("cd-msg"),"Checking…",true);
+    try{await sync();const j=await api({action:"closeday",user:acct.name,token:acct.token,id:ref,cash:num($("cd-cash").value),momo:num($("cd-momo").value),note:val("cd-note")});
+      $("cd-msg").textContent="";b.remove();keep("me-closed",today());
+      if(j.clear)$("cd-res").innerHTML='<div class="praise"><b>Day closed ✓</b><br>'+esc(say("Matches your entries, {n}. "))+(j.streak>1?esc(j.streak+" days in a row – keep it going!"):"Great start – do the same tomorrow.")+'</div>';
+      else $("cd-res").innerHTML='<div class="cc-res bad"><b>'+(j.diff<0?"Short by ":"Over by ")+fmt(Math.abs(j.diff))+'</b><br>You have '+fmt(j.have)+' · your entries say '+fmt(j.expected)+'<br><span style="font-size:13px">'+esc(j.diff<0?"Money went out that is not entered, or was handed over without saying. Add the money out, or say where it went (My reminders).":"Money came in that is not entered. Add the money in now.")+'</span></div>'+
+        '<div class="yn" style="margin-top:10px"><button class="btn" id="cd-add">'+(j.diff<0?"Add money out":"Add money in")+'</button><button class="btn ghost" id="cd-rem">My reminders</button></div>'+(Math.abs(j.diff)>5000?'<p class="hint">Phiona and Ernest have been told. Fix it and close the day again.</p>':'');
+      if($("cd-add"))$("cd-add").onclick=()=>{closeSheet();goAdd(j.diff<0&&acct.perm.out?"out":"in")};if($("cd-rem"))$("cd-rem").onclick=()=>{closeSheet();openRemind()};
+      if(j.clear)cancelNote(7150);loadNudge();renderNudge()}
+    catch(err){msg($("cd-msg"),err.server?err.message:"No internet – closing the day needs a connection. Try again.",false);b.disabled=false}};
+}
+$("nd-rem").onclick=openRemind;$("nd-check").onclick=openCheck;$("nd-close").onclick=()=>{if(load("me-closed","")===today()&&!confirm("The day is already closed. Close it again?"))return;openClose()};
+
+/* phone reminders (Android app, Strict staff only): 10:00, 13:00, 16:00 and 18:30, Monday to Saturday, plus a nudge
+   when 3 working hours pass with no entry. They repeat every week on their own, even if the app is not opened. */
+const LN=()=>{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return null;return (C.Plugins&&C.Plugins.LocalNotifications)||(C.registerPlugin&&C.registerPlugin("LocalNotifications"))};
+const NOTE_TXT={
+  "10:00":["Good morning {n}! Any money received or paid yet? Enter it now while you remember.","{n}, quick one: did a client pay you this morning? Put it in Money Entry.","Morning {n} – bought anything for a job on the way in? Enter it now.","{n}, start clean: any MoMo messages since yesterday not entered?","Good morning {n}. Every shilling in, every shilling out – one minute in Money Entry.","{n}, money in your pocket for work? Say where it came from in Money Entry."],
+  "13:00":["Lunch check, {n}: anything bought, paid or received since morning?","{n}, midday check – any receipts in your bag not entered yet?","{n}: paid a boda, casual worker or supplier today? Enter it now.","Half-day check, {n}. Open Money Entry and tap Check my day.","{n}, did you hand over or bank any cash? Say so in My reminders.","{n}, waiting for change from someone? Record it so it is not forgotten."],
+  "16:00":["{n}, what is still not entered goes to Phiona and Ernest at 7pm. Finish it now.","{n}, your open items are on the list at 7pm. Clear them before then.","{n}: one-sided entries are not allowed. Money in needs to show where it went.","{n}, check now: does every money in say where the cash went?","{n}, anything left open today will show with your name tonight. Fix it now.","{n} – last chance before the 7pm report. Open My reminders."],
+  "18:30":["Time to close your day, {n}. Count your work cash and tap Close my day.","{n}, close the day: count what you have and check it matches.","{n}, before you go home – Close my day in Money Entry.","Close my day, {n}. It takes one minute and keeps your streak going.","{n}, count your cash and close the day. Phiona and Ernest see who closed.","Well done for today, {n}. Now close the day in Money Entry."]};
+const NOTE_GO={"10:00":"check","13:00":"check","16:00":"remind","18:30":"close"};
+function noteBody(t,wd){return say(NOTE_TXT[t][(wd-2+6)%6])}
+async function cancelNote(id){const L=LN();if(!L)return;try{await L.cancel({notifications:[{id}]})}catch(e){}}
+async function planNotes(){
+  const L=LN();if(!L||!acct)return;
+  try{
+    const ids=[];for(let i=7000;i<7030;i++)ids.push({id:i});ids.push({id:7150});
+    if(!isStrict()){if(planned!=="off"){planned="off";await L.cancel({notifications:ids})}return}
+    if(planned===acct.name)return;
+    let p=await L.checkPermissions();if(p.display!=="granted"&&!planNotes.asked){planNotes.asked=1;p=await L.requestPermissions()}   // ask once each time the app opens
+    notesOff=p.display!=="granted";renderNudge();if(notesOff)return;
+    try{await L.createChannel({id:"reminders",name:"Money Entry reminders",description:"Reminders to enter and close the day",importance:4,visibility:1})}catch(e){}
+    await L.cancel({notifications:ids});
+    const N=[];let id=7000;
+    for(let wd=2;wd<=7;wd++)Object.keys(NOTE_TXT).forEach(t=>{const hm=t.split(":").map(Number);
+      N.push({id:id++,title:t==="18:30"?"Close your day":t==="16:00"?"Before the 7pm report":"Money Entry check",body:noteBody(t,wd),channelId:"reminders",smallIcon:"ic_stat_money",
+        schedule:{on:{weekday:wd,hour:hm[0],minute:hm[1]},allowWhileIdle:true},extra:{go:NOTE_GO[t]}})});
+    await L.schedule({notifications:N});planned=acct.name;
+  }catch(e){console.log("reminders: "+e)}
+}
+/* after a save: if 3 working hours pass with no new entry, a nudge */
+async function quietNote(){
+  const L=LN();if(!L||!isStrict()||notesOff)return;
+  const t=new Date(Date.now()+3*3600e3),h=t.getHours()+t.getMinutes()/60;
+  await cancelNote(7150);
+  if(t.getDay()===0||h<9||h>17.75||t.toDateString()!==new Date().toDateString())return;
+  const last=new Date(),hm=pad(last.getHours())+":"+pad(last.getMinutes());
+  try{await L.schedule({notifications:[{id:7150,title:"3 hours with no entry",body:say("{n}, nothing entered since "+hm+". Anything received or paid since then?"),channelId:"reminders",smallIcon:"ic_stat_money",schedule:{at:t,allowWhileIdle:true},extra:{go:"check"}}]})}catch(e){}
+}
+(()=>{const L=LN();if(!L||!L.addListener)return;
+  try{L.addListener("localNotificationActionPerformed",a=>{const g=a&&a.notification&&a.notification.extra&&a.notification.extra.go;
+    setTimeout(()=>{if(!acct||!isStaff())return;show("home");if(g==="close")openClose();else if(g==="check")openCheck();else openRemind()},400)})}catch(e){}})();
+
+/* admins: staff scorecard (Reports → Staff follow-through) */
+let scAt=0;
+async function loadScore(){
+  if(!acct||!acct.perm.totals||Date.now()-scAt<60000)return;scAt=Date.now();
+  try{const j=await api({action:"scorecard",user:acct.name,token:acct.token});renderScore(j)}catch(err){$("sc").innerHTML='<span class="hint">'+esc(err.server?err.message:"No internet – try again.")+'</span>';scAt=0}
+}
+function renderScore(j){
+  const S=j.staff||[];if(!S.length){$("sc").innerHTML='<span class="hint">No staff to show.</span>';return}
+  const c=(v,badIf)=>'<td class="'+(v&&badIf?"bad":"")+'">'+v+'</td>';
+  $("sc").innerHTML=S.map(p=>'<div class="sc"><h3>'+esc(p.name)+(p.strict?' <span class="tag strict">Strict</span>':' <span class="tag">Normal</span>')+(p.ready?' <span class="tag ready">Ready for Normal – 4 clean weeks</span>':'')+'</h3>'+
+    '<p class="now">'+(p.open?'<span class="bad">'+p.open+' open'+(p.overdue?" · "+p.overdue+" overdue":"")+'</span>':'<span style="color:var(--ok);font-weight:700">Nothing open ✓</span>')+(p.withMe?' · '+fmt(p.withMe)+' cash not explained':'')+(p.nosrc?' · '+p.nosrc+' money out with no source':'')+(p.snoozes?' · put off '+p.snoozes+'× this week':'')+'</p>'+
+    (p.items&&p.items.length?'<div class="kv" style="margin-bottom:8px">'+p.items.map(i=>'<span>'+esc(i.title)+'<br><small class="hint">'+esc(i.sub)+'</small></span><b style="'+(i.days>=2?"color:var(--bad)":"")+'">'+(i.days?i.days+"d":"today")+'</b>').join("")+'</div>':'')+
+    '<table class="wkt"><tr><th>Week</th><th>Entries</th><th>Late</th><th>Corrections</th><th>Days closed</th></tr>'+p.weeks.map(w=>'<tr><td>'+esc(w.label)+(w.clean&&w.label!=="This week"?' <span class="ok">✓</span>':'')+'</td><td>'+w.n+'</td>'+c(w.late,1)+c(w.corr,1)+'<td class="'+(p.strict&&w.closed<w.worked?"bad":"")+'">'+w.closed+(w.worked?"/"+w.worked:"")+(w.off?" ("+w.off+" off)":"")+'</td></tr>').join("")+'</table>'+
+    (p.reasons&&p.reasons.length?'<p class="hint" style="margin:8px 0 0"><b>Reasons given:</b> '+p.reasons.map(r=>esc(r.at+" – "+r.text)).join(" · ")+'</p>':'')+'</div>').join("")+
+    '<p class="hint" style="margin-top:10px">Late = entered a day or more after it happened. Days closed = Close my day done / days with entries. Tracking of money in and out started '+esc(niceDate(j.since))+'.</p>';
+}
+$("sc-sec").addEventListener("toggle",()=>{if($("sc-sec").open)loadScore()});
+
 /* ---- Today ---- */
 let homeBiz=load("me-today",null);
 function renderHome(){
@@ -1564,7 +1898,7 @@ function renderHome(){
   mine.filter(r=>r.date===d).forEach(r=>{const a=num(r.amount);if(r.type==="in")i+=a;else if(r.type!=="stock")o+=a});
   const biz=acct.perm.totals&&homeBiz&&homeBiz.d===d;
   $("h-metrics").hidden=$("h-lbl").hidden=!acct.perm.totals;          // staff never see totals
-  renderTodo();
+  renderTodo();try{renderNudge()}catch(e){}
   $("h-lbl").textContent=biz?"Whole business today":"Your entries today";
   $("h-in-l").textContent=biz?"Earnings":"Money in";$("h-out-l").textContent=biz?"Spending":"Money out";
   $("h-in").textContent=fmt(biz?homeBiz.in:i);$("h-out").textContent=fmt(biz?homeBiz.out:o);
@@ -1576,7 +1910,8 @@ function renderHome(){
     return "<li><span>"+esc(t)+"</span><span class=a>"+(r.type==="stock"?esc(r.qty+" "+(r.unit||"")):(r.type==="in"?"+":"−")+fmt(r.shown??r.amount))+"</span><span class=d>"+esc((r.at||r.date)+(r.status==="sent"?"":r.status==="refused"?" · not accepted":" · waiting"))+"</span></li>"}).join(""):'<li><span class="hint">Nothing entered on this phone yet.</span></li>';
 }
 async function loadHome(){
-  renderHome();if(!acct||!acct.perm.totals)return;
+  renderHome();if(isStaff()&&(!nud||nud.d!==today()||Date.now()-nud.t>180000))loadNudge();
+  if(!acct||!acct.perm.totals)return;
   if(homeBiz&&homeBiz.d===today()&&Date.now()-homeBiz.t<60000)return;
   try{const s=(await api({action:"summary",user:acct.name,token:acct.token,from:today(),to:today()})).summary;homeBiz={d:today(),t:Date.now(),in:s.earnings,out:s.spending};keep("me-today",homeBiz);renderHome()}catch(e){}
 }
