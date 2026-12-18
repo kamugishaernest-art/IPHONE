@@ -269,7 +269,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     </div>
 
     <div data-for="out" hidden>
-      <div id="recent-box" hidden><label id="recent-l">Repeat a recent payment</label><div class="chips" id="recent" role="group" aria-labelledby="recent-l"></div></div>
+      <div id="recent-box" hidden><label for="recent">Repeat a recent payment</label><select id="recent"></select></div>
       <details class="opt" id="out-opt"><summary><span><b id="out-opt-sum">Paid now</b><small>Payment type</small></span></summary>
       <label for="out-pay">Payment</label>
       <select id="out-pay">
@@ -665,14 +665,14 @@ function renderRecent(){
     if(new Date((r.date||"")+"T12:00:00").getTime()<cut)return;
     const k=r.line+"|"+(r.to||"").toLowerCase()+"|"+(r.commit||"").split("@")[0];if(seen[k]||L.length>=6)return;seen[k]=1;L.push(r)});
   $("recent-box").hidden=!L.length;
-  $("recent").innerHTML=L.map((r,i)=>'<button type="button" data-i="'+i+'">'+esc((r.commit?r.commit.split("@")[0]:r.to||r.line)+" · "+fmt(r.amount))+'</button>').join("");
-  [...$("recent").children].forEach(b=>b.onclick=()=>{const r=L[+b.dataset.i];
+  $("recent").innerHTML='<option value="">Choose one to fill in…</option>'+L.map((r,i)=>'<option value="'+i+'">'+esc((r.commit?r.commit.split("@")[0]:r.to||r.line)+" · "+fmt(r.amount))+'</option>').join("");
+  $("recent").onchange=()=>{const v=$("recent").value;if(v==="")return;const r=L[+v];$("recent").value="";
     $("out-pay").value="Paid now";if([...$("out-line").options].some(o=>o.value===r.line))$("out-line").value=r.line;hints();
     $("out-to").value=r.to||"";$("amt").value=fmt(num(r.amount));
     const hb=[...$("out-how").children].find(x=>x.textContent===r.how);if(hb)hb.click();
     if(r.commit&&!$("out-commit-box").hidden){const n=r.commit.split("@")[0];if([...$("out-commit").options].some(o=>o.value===n))$("out-commit").value=n}
     ["out-why","out-desc"].forEach(id=>{if($(id)&&r.why)$(id).value=r.why});
-    hints();msg($("msg"),"Filled from "+(r.date||"")+" – check the amount, then Save.",true);$("amt").focus()})}
+    hints();msg($("msg"),"Filled from "+(r.date||"")+" – check the amount, then Save.",true);$("amt").focus()}}
 $("amt").addEventListener("input",()=>{const n=num($("amt").value);$("amt").value=liveAmt($("amt").value);hints()});
 ["in-kind","out-line","out-vch","out-ap1","out-ap2"].forEach(id=>$(id).addEventListener("input",hints));
 $("out-given").addEventListener("input",()=>{const n=num($("out-given").value);$("out-given").value=liveAmt($("out-given").value);hints()});
