@@ -528,6 +528,10 @@ let prices=load("me-prices",{});           // last price paid per material, for 
 let acct=load("me-acct",null);       // {url,name,token,perm} – the PIN is never kept on the phone
 if(acct&&(!acct.token||acct.pin)){acct=null;try{localStorage.removeItem("me-acct")}catch(e){}}   // older app kept the PIN: sign in again once
 let data=load("me-entries",[]);      // entries made on this phone
+/* text fields must be text: entries read back from the sheet could carry a number (a phone number in "Paid to"), which broke Money out */
+const TXT=["id","type","date","at","by","status","line","to","client","kind","material","part","what","size","unit","how","commit","payType","corr","why"];
+const tidyEntry=r=>{TXT.forEach(k=>{if(r[k]!=null&&typeof r[k]!=="string")r[k]=String(r[k])});return r};
+data=(Array.isArray(data)?data:[]).filter(r=>r&&typeof r==="object").map(tidyEntry);
 const store=()=>keep("me-entries",data);
 
 /* ---- server ---- */
@@ -649,7 +653,9 @@ function commitOpts(){const ln=$("out-line").value,L=commits.filter(c=>c.line===
 $("out-commit").addEventListener("change",()=>{const c=commits.find(x=>x.name===$("out-commit").value);if(c){if(c.amount&&!num($("amt").value))$("amt").value=fmt(c.amount);if(!val("out-to"))$("out-to").value=c.name}hints()});
 let kind="in";
 const MORE_WHAT={in:"Job no., receipt no., banked date, photo",out:"Job no., voucher, approvals, photo",petty:"Job no., slip no., photo"};
-function setKind(k){kind=k;if(k==="out")renderRecent();$("photo-box").hidden=k==="stock";$("more").hidden=k==="stock";$("more-what").textContent=MORE_WHAT[k]||"";$("amt-box").hidden=k==="stock";$("stock-view").hidden=k!=="stock";if(k==="stock"||k==="in")loadStock(true);$("kind").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===k));document.querySelectorAll("[data-for]").forEach(d=>d.hidden=d.dataset.for!==k);$("msg").textContent="";hints()}
+function setKind(k){kind=k;$("kind").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===k));
+  if(k==="out")try{renderRecent()}catch(e){$("recent-box").hidden=true}   // the recent list must never stop Money out from opening
+  $("photo-box").hidden=k==="stock";$("more").hidden=k==="stock";$("more-what").textContent=MORE_WHAT[k]||"";$("amt-box").hidden=k==="stock";$("stock-view").hidden=k!=="stock";if(k==="stock"||k==="in")loadStock(true);$("kind").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===k));document.querySelectorAll("[data-for]").forEach(d=>d.hidden=d.dataset.for!==k);$("msg").textContent="";hints()}
 $("kind").querySelectorAll("button").forEach(b=>b.onclick=()=>setKind(b.dataset.k));
 /* repeat a recent payment: the last few different payments from this phone come back pre-filled (today's date, a new entry) */
 function renderRecent(){
@@ -952,11 +958,11 @@ async function loadHistory(force){
   if(!acct.perm.totals)mineWho="";
   const who=mineWho;
   if(who){try{const j=await api({action:"myentries",user:acct.name,token:acct.token,who});if(who!==mineWho)return;
-      others=j.entries||[];if(j.names){whoNames=j.names;whoOpts()}renderMine()}catch(err){msg($("s-msg"),err.server?err.message:"No internet – can't load the entries.",false)}
+      others=(j.entries||[]).map(tidyEntry);if(j.names){whoNames=j.names;whoOpts()}renderMine()}catch(err){msg($("s-msg"),err.server?err.message:"No internet – can't load the entries.",false)}
     return}
   try{const j=await api({action:"myentries",user:acct.name,token:acct.token}),have=new Map(data.map(r=>[r.id,r]));let ch=0;
     if(j.names&&j.names.join()!==whoNames.join()){whoNames=j.names;whoOpts()}
-    (j.entries||[]).forEach(e=>{const r=have.get(e.id);
+    (j.entries||[]).map(tidyEntry).forEach(e=>{const r=have.get(e.id);
       if(!r){data.push(e);ch++;return}
       if(r.status!=="sent")return;                                   // waiting or refused on this phone: the phone's copy stays
       if(e.corr&&r.corr!==e.corr){r.corr=e.corr;ch++}
