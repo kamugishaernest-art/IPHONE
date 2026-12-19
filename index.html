@@ -1116,7 +1116,8 @@ function openFix(r){
   let kind="amount",how="";const map={"Wrong amount":"amount","Wrong quantity":"amount","Paid by the wrong way":"how","Edit details":"edit","Cancel this entry":"cancel","Something else":"other"};
   let editF=null;
   async function loadEdit(){const b=$("fx-edit-box");b.innerHTML='<p class="hint">Loading…</p>';
-    try{const j=await api({action:"entryfields",user:acct.name,token:acct.token,entryId:r.id});editF=j.fields||[];
+    try{const j=await api({action:"entryfields",user:acct.name,token:acct.token,entryId:r.id});editF=j.fields||[];window.setTimeout(()=>{const li=editF.findIndex(f=>f.name==="Line"),bi=editF.findIndex(f=>f.name==="Bucket");   // a new Line brings its own Bucket
+      if(li>=0&&bi>=0&&$("fx-e"+li)&&$("fx-e"+bi))$("fx-e"+li).onchange=()=>{const bk=(j.lineBucket||{})[$("fx-e"+li).value];if(bk)$("fx-e"+bi).value=bk}},0);
       b.innerHTML=editF.map((f,i)=>'<label for="fx-e'+i+'">'+esc(f.name)+'</label>'+(f.options?'<select id="fx-e'+i+'">'+f.options.map(o=>'<option'+(o===f.value?' selected':'')+'>'+esc(o)+'</option>').join("")+'</select>':'<input id="fx-e'+i+'"'+(f.date?' type="date"':'')+(f.suggest?' list="fx-dl'+i+'"':'')+' value="'+esc(f.value)+'" autocomplete="off">'+(f.suggest?'<datalist id="fx-dl'+i+'">'+f.suggest.map(o=>'<option value="'+esc(o)+'">').join("")+'</datalist>':'')+(f.help?'<p class="hint">'+esc(f.help)+'</p>':''))).join("")+
         '<p class="hint">Change what is wrong. Only the boxes you change are saved, and the old details are kept in the entry\'s note. If you change the Line, check the Bucket too. For the amount, use "Wrong amount".</p>'}
     catch(err){editF=null;b.innerHTML='<p class="msg bad">'+esc(err.server?err.message:"No internet – try again.")+'</p>'}}
