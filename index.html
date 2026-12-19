@@ -1106,28 +1106,39 @@ function openFix(r){
   const fig=stk?r.qty:num(r.shown??r.amount),noMoney=!stk&&!num(r.amount)&&fig>0;   // credit / owed / in-kind: the figure is what is owed, no money moved
   const hw=(r.type==="in"||r.type==="out")&&r.how?String(r.how):"",hwShort=/^Bank/.test(hw)?"Bank":hw;   // money that moved has a method that can be wrong
   sheet('<h2 style="margin-top:0">'+(admin?"Fix this entry":"Report a mistake")+'</h2><p class="hint" style="margin-top:0">'+esc((r.at||r.date)+" · "+what+" · "+(stk?fig+" "+unit:fmt(fig)+" UGX"+(noMoney?" (no money paid yet)":""))+(hw?" · "+hw:""))+'</p>'+
-    '<label>What is wrong?</label><div class="chips" id="fx-kind"><button type="button">'+(stk?"Wrong quantity":"Wrong amount")+'</button>'+(hw?'<button type="button">Paid by the wrong way</button>':'')+'<button type="button">Cancel this entry</button><button type="button">Something else</button></div>'+
+    '<label>What is wrong?</label><div class="chips" id="fx-kind"><button type="button">'+(stk?"Wrong quantity":"Wrong amount")+'</button>'+(hw?'<button type="button">Paid by the wrong way</button>':'')+(admin?'<button type="button">Edit details</button>':'')+'<button type="button">Cancel this entry</button><button type="button">Something else</button></div>'+
     '<div id="fx-amt-box"><label for="fx-amt" id="fx-amt-l">'+(stk?"Correct quantity ("+esc(unit)+")":"Correct amount (UGX)")+'</label><input id="fx-amt" class="'+(stk?"":"amt")+'" inputmode="decimal" autocomplete="off"></div>'+
     (hw?'<div id="fx-how-box" hidden><label id="fx-how-l">It says '+esc(hw)+'. How was it really paid?</label><div class="chips" id="fx-how" role="group" aria-labelledby="fx-how-l">'+["Cash","MoMo","Bank"].filter(x=>x!==hwShort).map(x=>'<button type="button">'+x+'</button>').join("")+'</div></div>':'')+
+    (admin?'<div id="fx-edit-box" hidden></div>':'')+
     '<label for="fx-note">'+(admin?"Note (optional)":"Explain the mistake")+'</label><input id="fx-note" autocomplete="off" placeholder="e.g. typed an extra zero">'+
     (admin?'<p class="hint">As an admin, a wrong amount, payment method or a cancel is changed in the sheet at once.</p>':'<p class="hint">An admin will check and fix it. The old figure is kept on record.</p>')+
     '<button class="btn" id="fx-go">'+(admin?"Save fix":"Send report")+'</button><button class="btn ghost" data-close>Cancel</button><p class="msg" id="fx-msg" role="status"></p>');
-  let kind="amount",how="";const map={"Wrong amount":"amount","Wrong quantity":"amount","Paid by the wrong way":"how","Cancel this entry":"cancel","Something else":"other"};
-  [...$("fx-kind").children].forEach(b=>b.onclick=()=>{kind=map[b.textContent];[...$("fx-kind").children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("fx-amt-box").hidden=kind==="cancel"||kind==="how";if(hw)$("fx-how-box").hidden=kind!=="how";
+  let kind="amount",how="";const map={"Wrong amount":"amount","Wrong quantity":"amount","Paid by the wrong way":"how","Edit details":"edit","Cancel this entry":"cancel","Something else":"other"};
+  let editF=null;
+  async function loadEdit(){const b=$("fx-edit-box");b.innerHTML='<p class="hint">Loading…</p>';
+    try{const j=await api({action:"entryfields",user:acct.name,token:acct.token,entryId:r.id});editF=j.fields||[];
+      b.innerHTML=editF.map((f,i)=>'<label for="fx-e'+i+'">'+esc(f.name)+'</label>'+(f.options?'<select id="fx-e'+i+'">'+f.options.map(o=>'<option'+(o===f.value?' selected':'')+'>'+esc(o)+'</option>').join("")+'</select>':'<input id="fx-e'+i+'"'+(f.date?' type="date"':'')+' value="'+esc(f.value)+'" autocomplete="off">')).join("")+
+        '<p class="hint">Change what is wrong. Only the boxes you change are saved, and the old details are kept in the entry\'s note. If you change the Line, check the Bucket too. For the amount, use "Wrong amount".</p>'}
+    catch(err){editF=null;b.innerHTML='<p class="msg bad">'+esc(err.server?err.message:"No internet – try again.")+'</p>'}}
+  [...$("fx-kind").children].forEach(b=>b.onclick=()=>{kind=map[b.textContent];[...$("fx-kind").children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("fx-amt-box").hidden=kind==="cancel"||kind==="how"||kind==="edit";if(hw)$("fx-how-box").hidden=kind!=="how";if(admin){$("fx-edit-box").hidden=kind!=="edit";if(kind==="edit"&&!editF)loadEdit()}
     $("fx-amt-l").textContent=(stk?"Correct quantity":"Correct amount (UGX)")+(kind==="other"?" – if it is wrong too (optional)":"");$("fx-note").placeholder=kind==="how"?"e.g. paid cash, not MoMo":"e.g. typed an extra zero"});
   if(hw)[...$("fx-how").children].forEach(b=>b.onclick=()=>{how=b.textContent;[...$("fx-how").children].forEach(x=>x.setAttribute("aria-pressed",x===b))});
   $("fx-kind").children[0].click();
   if(!stk)$("fx-amt").addEventListener("input",()=>{const n=num($("fx-amt").value);$("fx-amt").value=liveAmt($("fx-amt").value)});
   $("fx-go").onclick=async()=>{
-    const amount=kind==="how"?0:stk?parseFloat($("fx-amt").value)||0:num($("fx-amt").value),note=$("fx-note").value.trim();
+    const amount=kind==="how"||kind==="edit"?0:stk?parseFloat($("fx-amt").value)||0:num($("fx-amt").value),note=$("fx-note").value.trim();
+    let fields;if(kind==="edit"){if(!editF)return msg($("fx-msg"),"The details have not loaded yet.",false);
+      fields={};editF.forEach((f,i)=>{const v=$("fx-e"+i).value.trim();if(v!==f.value)fields[f.name]=v});
+      if(!Object.keys(fields).length)return msg($("fx-msg"),"Change at least one box.",false)}
     if(kind==="amount"&&!(amount>0))return msg($("fx-msg"),stk?"Enter the correct quantity.":"Enter the correct amount.",false);
     if(kind==="how"&&!how)return msg($("fx-msg"),"Tap how it was really paid: "+["Cash","MoMo","Bank"].filter(x=>x!==hwShort).join(" or ")+".",false);
     if(!admin&&!note)return msg($("fx-msg"),"Explain what is wrong.",false);
     $("fx-go").disabled=true;
     try{
-      const j=await api({action:"correct",user:acct.name,token:acct.token,entryId:r.id,problem:kind,newAmount:amount,newHow:how,note});
+      const j=await api({action:"correct",user:acct.name,token:acct.token,entryId:r.id,problem:kind,newAmount:amount,newHow:how,fields,note});
       if(j.done){if(kind==="cancel"){r.corr="Cancelled";if(stk)r.qty=0;else{r.amount=0;r.shown=0}}
         else if(kind==="amount"){r.corr="Fixed: was "+(stk?fig+" "+unit:fmt(fig));if(stk)r.qty=j.now;else{if(!j.owed)r.amount=j.now;r.shown=j.now}}
+        else if(kind==="edit"){r.corr="Edited: "+Object.keys(fields).join(", ");if(fields.Date)r.date=fields.Date;if(fields["Client"])r.client=fields["Client"];if(fields["Paid to"])r.to=fields["Paid to"];if(fields.Line)r.line=fields.Line;if(fields["How paid"])r.how=fields["How paid"]}
         else if(kind==="how"){r.corr="Fixed: was paid by "+hw;r.how=j.how||how;delete r.cashPart;delete r.momoPart;delete r.bankPart}
         else r.corr="Checked"}
       else r.corr="Correction requested"+(kind==="how"?": paid by "+how+", not "+hw:amount>0&&kind!=="cancel"?": "+(stk?amount+" "+unit:fmt(amount)):kind==="cancel"?": cancel":"")+(note?" – "+note:"");
