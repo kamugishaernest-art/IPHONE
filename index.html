@@ -169,7 +169,8 @@ details.opt[open]>summary::after{content:"done"}details.opt[open]{padding-bottom
 [hidden]{display:none!important}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .job .acts .btn{margin-top:12px}.job .lg{margin-top:8px}.job .lg summary{cursor:pointer}
-.job .trow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed var(--line);font-size:15px}.job .trow .tb{display:flex;gap:6px;flex:none}.job .trow button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}.job details.more{margin-top:10px}.job details.more>summary{color:var(--mute);font-size:14px;cursor:pointer;padding:6px 0}
+.job .jtrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed var(--line);font-size:15px}.job .jtrow .tb{display:flex;gap:6px;flex:none}.job .jtrow button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}.job details.more{margin-top:10px}.job details.more>summary{color:var(--mute);font-size:14px;cursor:pointer;padding:6px 0}
+#sheet-body .linkrow{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink);margin:12px 0 4px}#sheet-body .linkrow input{flex:none;width:22px;height:22px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--acc)}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;padding:13px 16px;border-radius:14px;font-weight:600;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.35);color:#fff;background:#1f2a44}#toast.bad{background:#b3261e}#toast.ok{background:#12733b}#toast[hidden]{display:none}
 </style>
 </head>
@@ -478,7 +479,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <p class="msg" id="j-msg" role="status"></p>
   <div class="chips" id="job-filter" style="margin:12px 0"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">Open</button><button type="button" aria-pressed="false">Mine</button><button type="button" aria-pressed="false">Done – not paid</button></div>
   <div id="job-people"></div>
-  <div id="jobs"></div>
+  <div id="job-list"></div>
 </section>
 
 <!-- MATCH UP (admins, from Today) -->
@@ -2029,7 +2030,7 @@ function jobLine(j){   // one line saying where the job is
   return j.status;
 }
 function renderJobs(){
-  const box=$("jobs");if(!box)return;const me=lcs0(acct&&acct.name),admin=!!(acct&&acct.perm.totals),J=jobsData.jobs||[];
+  const box=$("job-list");if(!box)return;const me=lcs0(acct&&acct.name),admin=!!(acct&&acct.perm.totals),J=jobsData.jobs||[];
   [...$("job-filter").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===jobFilter));
   const P=jobsData.people||[];   // who is holding what: everyone can see if someone has pending work
   $("job-people").innerHTML=P.length?'<p class="lbl2">Who has work in progress</p><div class="card" style="padding:8px 14px"><div class="kv">'+P.map(p=>"<span>"+esc(p.name)+"</span><b"+(p.late||p.quiet?' style="color:var(--bad)"':"")+">"+[p.n?p.n+" job"+(p.n===1?"":"s"):"",p.tasks?p.tasks+" task"+(p.tasks===1?"":"s"):"",p.late?p.late+" late":"",p.quiet?p.quiet+" not updated":""].filter(Boolean).join(" · ")+"</b>").join("")+"</div></div>":"";
@@ -2042,23 +2043,23 @@ function renderJobs(){
 function jobCard(j,me,admin){
   const c=document.createElement("div");c.className="card job";const mine=lcs0(j.to)===me,live=j.status==="Open"||j.status==="In progress";
   if(j.late||j.stale)c.style.borderLeft="4px solid var(--bad)";else if(j.urgent)c.style.borderLeft="4px solid var(--acc)";
-  c.innerHTML='<div class="kv"><b class="t" style="text-align:left"></b><span class="tag st"></span></div><div class="tys"></div><p class="w" style="margin:6px 0 2px"></p><div class="hint q"></div>'+
-    '<div class="hint warn" style="color:var(--bad);font-weight:600"></div><div class="hint wh" style="margin-top:6px"></div><div class="hint money"></div><div class="tasks"></div><div class="mats"></div>'+
+  c.innerHTML='<div class="kv"><b class="t" style="text-align:left"></b><span class="tag st"></span></div><div class="tys"></div><p class="w" style="margin:6px 0 2px"></p><div class="hint jq"></div>'+
+    '<div class="hint jwarn" style="color:var(--bad);font-weight:600"></div><div class="hint wh" style="margin-top:6px"></div><div class="hint money"></div><div class="tasks"></div><div class="mats"></div>'+
     '<p class="msg cm"></p><div class="acts"></div><details class="more"><summary>More</summary><div class="mats2"></div><div class="chips sm" style="margin-top:8px"></div><p class="lbl2" style="margin:10px 0 2px">History</p><div class="hint lgt"></div></details>';
   const q=s=>c.querySelector(s),cm=q(".cm");
   q(".t").textContent=j.no+" · "+j.client;
   const st=q(".st");st.textContent=j.status==="Done"&&j.paidUp?"Paid":j.status;if(j.status==="Open")st.style.background="var(--acc)",st.style.color="#fff";
   q(".tys").innerHTML=j.types.map(t=>'<span class="tag">'+esc(t)+"</span>").join("")+(j.progressive?'<span class="tag">Progressive</span>':"")+(j.urgent?'<span class="tag" style="background:var(--bad);color:#fff">Urgent</span>':"");
   q(".w").textContent=j.what;
-  q(".q").textContent=[j.qty,j.phone?"☎ "+j.phone:"",j.deadline?"Deadline "+j.deadline:""].filter(Boolean).join(" · ");
-  q(".warn").textContent=[j.late?"Past the deadline":"",j.stale?"No update for "+j.quiet+" days – follow up":""].filter(Boolean).join(" · ");
+  q(".jq").textContent=[j.qty,j.phone?"☎ "+j.phone:"",j.deadline?"Deadline "+j.deadline:""].filter(Boolean).join(" · ");
+  q(".jwarn").textContent=[j.late?"Past the deadline":"",j.stale?"No update for "+j.quiet+" days – follow up":""].filter(Boolean).join(" · ");
   q(".wh").textContent=jobLine(j);
   q(".money").textContent=j.hidden?"Price: only Phiona or Ernest see it · "+j.paidState:j.price||j.paid?(j.price?"Price "+fmt(j.price)+" · ":"")+"paid "+fmt(j.paid)+(jobLeft(j)?" · "+fmt(jobLeft(j))+" still to pay":""):"";
   if(j.asked){const a=document.createElement("p");a.className="hint";a.style.cssText="margin:4px 0 0;color:var(--acc)";a.textContent=j.hidden?j.asked:"New price asked: "+j.asked;q(".money").after(a)}
   // tasks: each part with its own small button
   const boss=admin||mine;
   if(j.tasks.length){const T=q(".tasks");T.innerHTML='<p class="lbl2" style="margin:8px 0 2px">Tasks</p>';
-    j.tasks.forEach(t=>{const r=document.createElement("div");r.className="trow";r.innerHTML='<span></span><span class="tb"></span>';
+    j.tasks.forEach(t=>{const r=document.createElement("div");r.className="jtrow";r.innerHTML='<span></span><span class="tb"></span>';
       r.children[0].textContent=(t.done?"✓ ":"• ")+t.name+" – "+(t.to||"nobody yet")+(t.done?" ("+t.at+")":"");if(t.done)r.children[0].style.color="var(--mute)";
       const tb=r.children[1],tbtn=(txt,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=txt;b.onclick=()=>fn(b);tb.appendChild(b)};
       if(live&&!t.done){if(!t.to)tbtn("Take it",b=>jobDo(j,{what:"task",i:t.i,op:"pick"},cm,b,"The task is yours."));
