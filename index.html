@@ -58,7 +58,8 @@ input,select{width:100%;min-height:48px;font:16px system-ui,sans-serif;color:var
 .list{list-style:none;margin:0;padding:0}
 .list li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
 .list li:first-child{border-top:0}
-.list li .cn{grid-column:1/-1}   /* a correction note gets its own line, so the entry name is not squeezed */
+.list li .cn{grid-column:1/-1}
+#link-list .linkrow{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:10px 0;color:var(--ink,inherit)}#link-list .linkrow input{flex:none;width:22px;height:22px;min-height:0;margin:2px 0 0;padding:0}   /* a correction note gets its own line, so the entry name is not squeezed */
 .wk{border-top:1px solid var(--line);padding:4px 0}.wk:first-child{border-top:0}.wk h3{margin:8px 0 2px;font-size:16px}.wk h3 .d{font-weight:400;font-size:13px;color:var(--mute);display:block}
 .wk summary{list-style:none;cursor:pointer;padding:12px 0;min-height:44px;display:flex;flex-direction:column;gap:2px}.wk summary::-webkit-details-marker{display:none}
 .wk summary .d{font-size:13px;color:var(--mute)}.wk[open] summary b::after{content:" ▲";font-size:11px}.wk:not([open]) summary b::after{content:" ▼";font-size:11px}
@@ -167,6 +168,9 @@ details.opt[open]>summary::after{content:"done"}details.opt[open]{padding-bottom
 .wkt{width:100%;border-collapse:collapse;font-size:13px}.wkt td,.wkt th{padding:5px 3px;border-top:1px solid var(--line);text-align:right}.wkt th{color:var(--mute);font-weight:500;border-top:0}.wkt td:first-child,.wkt th:first-child{text-align:left}.wkt .bad{color:var(--bad);font-weight:700}.wkt .ok{color:var(--ok);font-weight:700}
 [hidden]{display:none!important}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.job .acts .btn{margin-top:12px}.job .lg{margin-top:8px}.job .lg summary{cursor:pointer}
+.job .trow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed var(--line);font-size:15px}.job .trow .tb{display:flex;gap:6px;flex:none}.job .trow button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}.job details.more{margin-top:10px}.job details.more>summary{color:var(--mute);font-size:14px;cursor:pointer;padding:6px 0}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;padding:13px 16px;border-radius:14px;font-weight:600;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.35);color:#fff;background:#1f2a44}#toast.bad{background:#b3261e}#toast.ok{background:#12733b}#toast[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -200,6 +204,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <div id="todo-box" hidden><p class="lbl2">To do</p><div class="card" id="todo" style="padding-top:4px;padding-bottom:4px"></div></div>
   <div class="rows">
     <button type="button" id="h-pend-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lbl">Pending</span><span class="cnt" id="h-pend">0</span><span class="go">›</span></button>
+    <button type="button" id="h-jobs-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span class="lbl">My jobs in progress</span><span class="cnt" id="h-jobs">0</span><span class="go">›</span></button>
     <button type="button" id="nav-fixes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span class="lbl">New entries to check</span><span class="badge" id="fix-badge" hidden></span><span class="go">›</span></button>
     <button type="button" id="h-recon" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h12M8 7l3-3M8 7l3 3M16 17H4m12 0-3-3m3 3-3 3"/></svg><span class="lbl">Match up entries</span><span class="badge" id="recon-badge" hidden></span><span class="go">›</span></button>
     <button type="button" id="h-send-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span class="lbl" id="h-send">All sent</span><span class="go">›</span></button>
@@ -256,6 +261,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         <p class="due" id="in-mix-text"></p>
       </div>
       </div>
+      <div id="in-jobbox" hidden><label for="in-jobpick">Is this money for a job on the Jobs board?</label><select id="in-jobpick"></select><p class="hint" id="in-jobhint" style="margin:4px 0 0"></p></div>
       <label for="in-client">Client</label><input id="in-client" autocomplete="off">
       <div id="in-desc-box" hidden><label for="in-desc" id="in-desc-label">Description (what is this money?)</label><input id="in-desc" autocomplete="off"></div>
       <div id="sale-box">
@@ -263,6 +269,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         <div class="chips" id="in-sale" data-multi role="group" aria-labelledby="sale-l"><button type="button" aria-pressed="false">Stock</button><button type="button" aria-pressed="false">Outsourced</button><button type="button" aria-pressed="false">Bought for resale</button><button type="button" aria-pressed="false">Service</button></div>
         <p class="hint" id="sale-help"></p>
         <div class="changebox" id="use-box" hidden>
+          <div id="link-box" hidden><label>Stock already recorded as used for this job?</label><p class="hint">If the stock was taken out before the client paid, tick it here – it will not come off the shelf a second time. Add anything else used below.</p><div id="link-list"></div></div>
           <div id="uses"></div>
           <button type="button" class="btn add" id="use-add">+ Add stock used</button><p class="warn" id="use-warn"></p>
         </div>
@@ -464,6 +471,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <div id="owed"></div>
 </section>
 
+<!-- JOBS (v26): every job, for everyone to see -->
+<section id="v-jobs" hidden>
+  <p class="hint">Every job, for everyone to see. Pick a job and it becomes yours. Materials come off the stock list only when the job is marked done.</p>
+  <div class="row"><button type="button" class="btn" id="job-new">+ New job</button><button type="button" class="btn ghost" id="job-refresh">Refresh</button></div>
+  <p class="msg" id="j-msg" role="status"></p>
+  <div class="chips" id="job-filter" style="margin:12px 0"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">Open</button><button type="button" aria-pressed="false">Mine</button><button type="button" aria-pressed="false">Done – not paid</button></div>
+  <div id="job-people"></div>
+  <div id="jobs"></div>
+</section>
+
 <!-- MATCH UP (admins, from Today) -->
 <section id="v-recon" hidden>
   <button type="button" class="back" data-back>‹ Today</button>
@@ -488,6 +505,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <p class="hint">Mistakes reported by users. Approve to change the entry in the sheet, or reject.</p>
   <p class="msg" id="f-msg" role="status"></p>
   <div class="card" id="fixes"></div>
+  <h2>Fixes by the other admin</h2>
+  <p class="hint">What another admin changed or decided. Agree, put the entry back as it was, or disagree with a note (both admins get an email). Nobody reviews their own fixes.</p>
+  <p class="msg" id="ar-msg" role="status"></p>
+  <div class="card" id="areview"></div>
 </section>
 </div>
 
@@ -496,6 +517,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <nav id="nav" hidden>
   <button type="button" data-v="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
   <button type="button" data-v="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add</button>
+  <button type="button" data-v="jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Jobs<span class="badge" id="jobs-badge" hidden></span></button>
   <button type="button" data-v="owed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Pending<span class="badge" id="owed-badge" hidden></span></button>
   <button type="button" data-v="totals" id="nav-totals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M7 17v-6M12 17V7M17 17v-9"/></svg>Reports</button>
 </nav>
@@ -544,7 +566,16 @@ const num=v=>{let s=String(v||"").replace(/[^\d.]/g,"");const p=s.indexOf(".");i
 const liveAmt=v=>{const s=String(v||"").replace(/[^\d.]/g,""),p=s.indexOf(".");if(p<0){const n=num(s);return n?fmt(n):""}
   const i=s.slice(0,p),f=s.slice(p+1).replace(/\./g,"").slice(0,2);return (i?Number(i).toLocaleString("en-GB"):"0")+"."+f};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const msg=(el,t,ok)=>{el.className="msg "+(ok?"ok":"bad");el.textContent=t};
+const msg=(el,t,ok)=>{el.className="msg "+(ok?"ok":"bad");el.textContent=t;toast(el,t,ok)};
+/* v25.1: a message whose box is off the screen (e.g. at the top of a long Pending list) also shows at the bottom, where the person is looking */
+let toastT=0;function toast(el,t,ok){try{
+  if(!t||t==="Loading…"||!el.isConnected||el.closest("[hidden]")||document.hidden)return;
+  const r=el.getBoundingClientRect(),vh=window.innerHeight||document.documentElement.clientHeight;
+  if(r.top>=56&&r.bottom<=vh-90)return;                 // the box itself can be seen: nothing more to do
+  let b=document.getElementById("toast");
+  if(!b){b=document.createElement("div");b.id="toast";b.setAttribute("role","alert");b.onclick=()=>{b.hidden=true};document.body.appendChild(b)}
+  b.textContent=t;b.className=ok?"ok":"bad";b.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{b.hidden=true},ok?3500:6000);
+}catch(e){}}
 
 /* ---- local storage: account + queue ---- */
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -675,6 +706,14 @@ function useProblem(U){const need={};for(let i=0;i<U.length;i++){const u=U[i],w=
     if(!(u.qty>0))return "Enter how much was used"+w+".";need[u.key]=(need[u.key]||0)+u.qty}
   for(const k in need){const it=byKey(k);if(need[k]>it.qty)return "Only "+qtyTxt(it)+" of "+it.material+(it.size?" "+it.size:"")+" in stock. Record the stock in first, or count the shelf."}return ""}
 $("use-add").onclick=()=>{addUse();hints()};
+/* stock recorded as Used before the client paid: tick it instead of picking it again (the sheet links it to this sale) */
+const linked=new Set();
+function renderLinks(){const L=stockData.unsold||[],box=$("link-box");box.hidden=!L.length;
+  [...linked].forEach(id=>{if(!L.some(u=>u.id===id))linked.delete(id)});if(!L.length)return;
+  const words=(val("in-client")+" "+val("in-job")+" "+val("sale-desc")).toLowerCase().split(/\W+/).filter(w=>w.length>2),hit=u=>words.some(w=>(u.details+" "+u.job).toLowerCase().includes(w));
+  const S=[...L].sort((a,b)=>(hit(b)?1:0)-(hit(a)?1:0));
+  $("link-list").innerHTML=S.map(u=>'<label class="linkrow"><input type="checkbox" value="'+esc(u.id)+'"'+(linked.has(u.id)?" checked":"")+'><span>'+esc(u.date+" · "+u.material+(u.size?" "+u.size:"")+" × "+u.qty+(u.unit?" "+u.unit:"")+(u.details||u.job?" · "+(u.details||u.job):"")+" ("+u.by+")")+'</span></label>').join("");
+  [...$("link-list").querySelectorAll("input")].forEach(c=>c.onchange=()=>{c.checked?linked.add(c.value):linked.delete(c.value)})}
 ["buy-cost"].forEach(id=>$(id).addEventListener("input",()=>{const n=num($(id).value);$(id).value=liveAmt($(id).value);hints()}));
 $("os-cost").addEventListener("input",()=>{const n=num($("os-cost").value);$("os-cost").value=liveAmt($("os-cost").value)});
 /* ---- payments that are regular commitments (SACCOs, salaries, NSSF) ---- */
@@ -763,12 +802,13 @@ function hints(){
   $("out-to-label").textContent=ok===1?"Who do we owe?":ok===2?"Who has the change?":"Paid to";
   const sp=num($("amt").value),gv=num($("out-given").value);
   $("back-text").textContent=!sp||!gv?"Type the amount spent above and the money given out.":gv>sp?"Change to come back: "+fmt(gv-sp)+" UGX":"Money given must be more than the amount spent.";
-  {const sk=$("in-kind").value,depo=k==="depWork"||k==="depInstr",on=(sk==="Client payment"||/^Extra income/.test(sk))&&!depo,SV=inSale(),has=x=>SV.includes(x);
+  {const sk=$("in-kind").value,depo=k==="depWork"||k==="depInstr",on=(sk==="Client payment"||/^Extra income/.test(sk))&&!depo&&!$("in-jobpick").value,SV=inSale(),has=x=>SV.includes(x);
    $("sale-box").hidden=!on;$("use-box").hidden=!on||!has("Stock");$("os-box").hidden=!on||!has("Outsourced");$("buy-box").hidden=!on||!has("Bought for resale");
    $("nostock-box").hidden=!on||!SV.length||has("Stock");$("nostock-other-box").hidden=noStock()!=="Other";
    $("sale-desc-box").hidden=!on;$("sale-desc-l").textContent=has("Service")&&SV.length===1?"Purpose – describe the service":"Purpose – what was the job?";
    {const bc=num($("buy-cost").value),sa=ip.amount||ip.typed;$("buy-margin").textContent=bc&&sa?"Sold for "+fmt(sa)+", bought for "+fmt(bc)+" – difference "+fmt(sa-bc):"";$("buy-margin").className="due"+(bc&&sa<bc?" owed":"")}
    $("sale-help").textContent=!SV.length?"Tap every source this sale used – for example Stock and Outsourced and Service on one job.":SV.map(x=>({"Stock":"Stock: comes off the stock list (only what is in stock).","Outsourced":"Outsourced: their charge goes into Money out, linked to this sale.","Bought for resale":"Bought for resale: what we paid goes into Money out; the difference shows as the margin.","Service":"Service: design, typing, consultancy and similar work."})[x]).join(" ");
+   if(!$("use-box").hidden)renderLinks();
    $("use-warn").textContent=$("use-box").hidden?"":(()=>{const U=readUses();return U.some(u=>u.item&&u.qty)?useProblem(U.filter(u=>u.item&&u.qty)):""})()}
   if(kind==="out")commitOpts();
   {const ip0=$("in-pay").value,ik=$("in-kind").value,op0=$("out-pay").value;
@@ -885,8 +925,8 @@ $("f").addEventListener("submit",e=>{
     if(($("in-kind").value==="Other"||/^Extra income/.test($("in-kind").value))&&!val("in-desc"))return msg($("msg"),/^Extra/.test($("in-kind").value)?"Write what the work was.":"Write a description for this money.",false);
     if(!$("sale-box").hidden){const SV=inSale(),has=x=>SV.includes(x),U=readUses();
       if(!SV.length)return msg($("msg"),"Tap what this sale used: stock, outsourced, bought for resale, service – as many as apply.",false);
-      if(has("Stock")&&!U.length)return msg($("msg"),"Choose the stock this sale used.",false);
-      if(has("Stock")){const pr=useProblem(U);if(pr)return msg($("msg"),pr,false)}
+      if(has("Stock")&&!U.length&&!linked.size)return msg($("msg"),"Choose the stock this sale used"+(($("link-box").hidden)?".":", or tick the stock already recorded for this job."),false);
+      if(has("Stock")&&U.length){const pr=useProblem(U);if(pr)return msg($("msg"),pr,false)}
       if(!has("Stock")&&!noStockText())return msg($("msg"),"Say why no stock was used (for example, the client brought the materials).",false);
       if(has("Outsourced")&&!val("os-to"))return msg($("msg"),"Write who did the outsourced work.",false);
       if(has("Outsourced")&&!num($("os-cost").value))return msg($("msg"),"Type what the outsourced work costs.",false);
@@ -929,8 +969,9 @@ $("f").addEventListener("submit",e=>{
       desc:[!$("in-desc-box").hidden?val("in-desc"):"",ip.k==="earlier"?"Paid earlier: "+ip.ret:""].filter(Boolean).join(" · "),payType:PAY[ip.k],price:ip.price,jobStatus:ip.job,inReturn:ip.k==="kind"?ip.ret:""};
     if(ip.k==="notexact"){r.gave=num($("in-gave").value);r.change=ip.change;r.changeStatus=ip.change?(inChange()==="Given now"?"Given":"Owed"):""}
     r.balance=ip.balance;
+    if($("in-jobpick").value)r.jobId=$("in-jobpick").value;   // v26: the job says the client, job no. and stock
     if(!$("sale-box").hidden){const SV=inSale(),has=x=>SV.includes(x),U=readUses();r.saleType=SV.join(" + ");r.sources=true;
-      if(has("Stock"))r.uses=U.map(u=>({material:u.item.material,size:u.item.size||"",unit:u.item.unit||"",qty:u.qty}));else r.noStock=noStockText();
+      if(has("Stock")){r.uses=U.map(u=>({material:u.item.material,size:u.item.size||"",unit:u.item.unit||"",qty:u.qty}));if(linked.size)r.linkUses=[...linked]}else r.noStock=noStockText();
       if(has("Outsourced")&&val("os-to")){r.osTo=val("os-to");r.osCost=num($("os-cost").value);r.osPay=OS_PAY[osPay()]||"owe"}
       if(has("Bought for resale")&&val("buy-item")){r.buyItem=val("buy-item");r.buyFrom=val("buy-from");r.buyCost=num($("buy-cost").value);r.buyPay=OS_PAY[buyPay()]||"Cash"}
       if(val("sale-desc"))r.desc=[r.desc,val("sale-desc")].filter(Boolean).join(" · ")}
@@ -955,18 +996,18 @@ $("f").addEventListener("submit",e=>{
   resetForm();
   const note=x=>(x.change&&x.changeStatus!=="Given"?" Change owed to client "+fmt(x.change)+".":"")+(x.balance?" Client still owes "+fmt(x.balance)+".":"")+(x.changeBack?" Change to come back: "+fmt(x.changeBack)+".":"")+(x.owed?" We owe "+(x.to||"")+" "+fmt(x.owed)+".":"")+(x.jobStatus?" Job: "+x.jobStatus.toLowerCase()+".":"")+(x.uses&&x.uses.length?" Stock used: "+x.uses.map(u=>u.qty+" "+u.unit+" "+u.material).join(", ")+".":"")+(x.osTo&&x.osPay==="owe"?" We owe "+x.osTo+" "+fmt(x.osCost)+".":"")+(x.buyItem?" Bought for "+fmt(x.buyCost)+", sold for "+fmt(x.amount)+".":"")+((x.balance||x.change&&x.changeStatus!=="Given"||x.changeBack||x.owed||x.jobStatus||(x.osTo&&x.osPay==="owe"))?" It is on the Pending list.":"");
   msg($("msg"),"Saved on the phone: "+fmt(amount)+" UGX. Sending…",true);
-  sync().then(()=>{const x=data.find(d=>d.id===id);if(x&&x.status==="sent")msg($("msg"),"Saved to the shared sheet: "+fmt(amount)+" UGX."+note(x)+(noPhoto?" Photo not kept – phone storage is full.":""),true);else if(x&&x.status==="waiting")msg($("msg"),"Saved on the phone. It will be sent when there is internet.",true);else if(x&&x.status==="refused")msg($("msg"),"Not accepted by the shared sheet: "+(x.why||"see My entries")+".",false);loadOwed(true,true);fresh.stock=0;Object.keys(totalsCache).forEach(k=>totalsCache[k].t=0)});
+  sync().then(()=>{const x=data.find(d=>d.id===id);if(x&&x.status==="sent")msg($("msg"),"Saved to the shared sheet: "+fmt(amount)+" UGX."+note(x)+(noPhoto?" Photo not kept – phone storage is full.":""),true);else if(x&&x.status==="waiting")msg($("msg"),"Saved on the phone. It will be sent when there is internet.",true);else if(x&&x.status==="refused")msg($("msg"),"Not accepted by the shared sheet: "+(x.why||"see My entries")+".",false);loadOwed(true,true);fresh.stock=0;fresh.jobs=0;Object.keys(totalsCache).forEach(k=>totalsCache[k].t=0)});
 });
 
 ["input","change"].forEach(t=>$("f").addEventListener(t,()=>{if($("msg").classList.contains("bad"))$("msg").textContent=""}));   // an old error goes once the form is changed
 /* ---- clear the whole form after a save (keeps the Money in / out / petty / stock tab) ---- */
-function resetForm(){supElse=false;supAuto="";asked.clear();
+function resetForm(){supElse=false;supAuto="";asked.clear();$("in-jobpick").value="";$("in-job").readOnly=false;$("in-jobhint").textContent="";
   document.querySelectorAll("#f input").forEach(i=>{if(i.type==="checkbox")i.checked=false;else i.value=""});
   document.querySelectorAll("#f select").forEach(s=>{s.selectedIndex=0});
   if([...$("out-line").options].some(o=>o.value==="Job materials"))$("out-line").value="Job materials";
   document.querySelectorAll("#f .chips[data-multi]").forEach(c=>[...c.children].forEach(b=>b.setAttribute("aria-pressed","false")));
   document.querySelectorAll("#f .chips:not([data-multi])").forEach(c=>{if(!c.children.length)return;const f=chipDefault(c);c.dataset.v=f?f.textContent:"";[...c.children].forEach(b=>b.setAttribute("aria-pressed",b===f))});
-  itemRows().slice(1).forEach(r=>r.remove());$("uses").innerHTML="";addUse();
+  itemRows().slice(1).forEach(r=>r.remove());$("uses").innerHTML="";addUse();linked.clear();
   ["m-size","s-size"].forEach(id=>delete $(id).dataset.mat);
   sValTouched=false;setPhoto("");$("more").open=false;hints();
 }
@@ -1157,7 +1198,36 @@ async function loadFixes(quiet,force){
   if(!quiet&&!fixList.length)msg($("f-msg"),"Loading…",true);
   try{fixList=(await api({action:"corrections",user:acct.name,token:acct.token})).list||[];if(!quiet)$("f-msg").textContent=""}
   catch(err){if(!quiet)msg($("f-msg"),err.server?err.message:"No internet.",false)}
-  fixBadge();renderFixes();
+  fixBadge();renderFixes();loadAReview(quiet);
+}
+/* ---- fixes by the other admin: agree, put back or disagree ---- */
+let arList=[];
+async function loadAReview(quiet){
+  if(!acct||!acct.perm.totals)return;
+  try{arList=(await api({action:"adminreview",user:acct.name,token:acct.token})).list||[]}catch(err){if(!quiet)msg($("ar-msg"),err.server?err.message:"No internet.",false)}
+  renderAReview();
+}
+function renderAReview(){
+  const box=$("areview");fixBadge();
+  if(!arList.length){box.innerHTML='<p class="hint" style="margin:0">Nothing to review.</p>';return}
+  box.innerHTML=arList.map(()=>'<div class="fixcard"><b class="t"></b><div class="hint e"></div><p class="n" style="margin:6px 0"></p><label>Your note (needed to disagree)</label><input class="arn" autocomplete="off"><div class="row2"><button class="btn ok">Agree</button><button class="btn ghost ub">Put back</button></div><button class="btn ghost no" style="margin-top:8px">Disagree</button></div>').join("");
+  arList.forEach((f,i)=>{
+    const c=box.children[i];
+    c.querySelector(".t").textContent=(f.status==="Rejected"?"Rejected a request":f.problem)+" – by "+f.by+(f.asked?" (asked by "+f.asked+")":"");
+    c.querySelector(".e").textContent=f.entry+(f.at?" · "+f.at:"");
+    const d=f.status==="Rejected"?f.problem+" was rejected. ":f.problem==="Edited details"?f.detail+". ":f.problem==="Paid by the wrong way"?"Now paid by "+f.detail+". ":f.problem==="Cancel entry"?"Entry cancelled (was "+fmt(f.old)+"). ":/^Wrong/.test(f.problem)?"Was "+fmt(f.old)+" → now "+fmt(f.now)+". ":"";
+    c.querySelector(".n").textContent=d+"Note: "+(f.note||"–");
+    if(!f.canUndo)c.querySelector(".ub").hidden=true;
+    const act=async(decision,btn)=>{const note=c.querySelector(".arn").value.trim();
+      if(decision==="disagree"&&!note)return msg($("ar-msg"),"Write what you disagree with, so "+f.by+" knows.",false);
+      btn.disabled=true;
+      try{const j=await api({action:"adminreviewdo",user:acct.name,token:acct.token,id:f.id,decision,note});
+        msg($("ar-msg"),decision==="agree"?"Agreed.":decision==="undo"?"Put back – the entry is as it was before "+f.by+"'s fix.":"Sent to both admins.",true);await loadAReview(true)}
+      catch(err){msg($("ar-msg"),err.server?err.message:"No internet.",false);btn.disabled=false}};
+    c.querySelector(".ok").onclick=e=>act("agree",e.target);
+    c.querySelector(".ub").onclick=e=>act("undo",e.target);
+    c.querySelector(".no").onclick=e=>act("disagree",e.target);
+  });
 }
 /* ---- the bell: alerts for admins, unread like messages ---- */
 let alerts=load("me-alerts",[]),seenA=new Set(load("me-alerts-seen",[]));
@@ -1187,7 +1257,7 @@ setInterval(()=>{if(!document.hidden)loadAlerts()},180000);
 
 /* ---- admins: check what users entered in the last 48 hours ---- */
 let reviewList=[],fixCount=null;
-const fixBadge=()=>setBadge("fix-badge",(fixCount!=null&&!fresh.fixes?fixCount:fixList.length)+reviewList.length);
+const fixBadge=()=>setBadge("fix-badge",(fixCount!=null&&!fresh.fixes?fixCount:fixList.length)+reviewList.length+(typeof arList!=="undefined"?arList.length:0));
 async function loadReview(quiet,force){
   if(!acct||!acct.perm.totals)return;
   renderReview();if(!force&&!stale("review"))return;fresh.review=Date.now();
@@ -1313,11 +1383,11 @@ $("s-in-go").onclick=()=>{if(!acct.perm.out)return msg($("msg"),"Your account ca
 /* ---- owed list ---- */
 let owedList=load("me-owed",[]);
 /* kind: what it is, which side, the settle button, and how it can be paid */
-const OK={balance:["Client owes","us","Paid","in"],back:["Change to come back","us","Change returned",""],unbanked:["Not banked – owed to the company","us","Record bank deposit","bank"],
+const OK={jobbal:["Client owes for a job","us","Paid","in"],balance:["Client owes","us","Paid","in"],back:["Change to come back","us","Change returned",""],unbanked:["Not banked – owed to the company","us","Record bank deposit","bank"],
   change:["Change we owe the client","we","Change given back",""],supplier:["We owe","we","Paid","out"],deliver:["Deposit paid – work to deliver","we","Work delivered",""],
   instr:["Deposit paid – waiting for instructions","we","Instructions received",""],commit:["Commitment not paid","we","Record payment","out"],
   taxpot:["Tax pot not set aside (8.5%)","we","Record tax set aside","out"],savepot:["Savings objective not met","we","Record savings","out"]};
-const MONEY=["balance","supplier","change","back","commit","unbanked","taxpot","savepot"];
+const MONEY=["jobbal","balance","supplier","change","back","commit","unbanked","taxpot","savepot"];
 async function loadOwed(quiet,force){
   if(!acct)return;
   renderOwed();if(!force&&!stale("owed"))return;fresh.owed=Date.now();
@@ -1350,8 +1420,8 @@ function renderOwed(){
 }
 function owedCard(o){
   const k=OK[o.kind]||[o.kind,"we","Done",""],money=MONEY.includes(o.kind),c=document.createElement("div");c.className="fixcard";
-  c.innerHTML='<div class="kv"><span><span class="tag"></span><span class="w"></span></span><b class="m"></b></div><div class="hint d"></div><div class="pay" hidden><label>How?</label><div class="chips"></div></div><div class="part" hidden><label>Amount now (UGX)</label><input class="amt pa" inputmode="numeric" autocomplete="off"><p class="hint ph" style="margin-top:4px"></p></div><button class="btn ok"></button>';
-  const btn=c.querySelector(".ok"),pa=c.querySelector(".pa"),ph=c.querySelector(".ph");
+  c.innerHTML='<div class="kv"><span><span class="tag"></span><span class="w"></span></span><b class="m"></b></div><div class="hint d"></div><div class="pay" hidden><label>How?</label><div class="chips"></div></div><div class="part" hidden><label>Amount now (UGX)</label><input class="amt pa" inputmode="numeric" autocomplete="off"><p class="hint ph" style="margin-top:4px"></p></div><p class="msg cm"></p><button class="btn ok"></button>';
+  const btn=c.querySelector(".ok"),pa=c.querySelector(".pa"),ph=c.querySelector(".ph"),cm=c.querySelector(".cm");   // cm: the message right above the button
   c.querySelector(".tag").textContent=k[0];c.querySelector(".w").textContent=o.lines?"":o.what||"";c.querySelector(".m").textContent=fmt(o.amount);
   if(o.lines){const L=document.createElement("div");L.className="kv";L.style.margin="10px 0 4px";   // where the money went, line by line
     L.innerHTML=o.lines.map(l=>"<span>"+esc(l[0])+"</span><b"+(l[1]<0?' style="font-weight:500"':"")+">"+(l[1]<0?"− ":"")+fmt(Math.abs(l[1]))+"</b>").join("")+'<span><b>Not banked or not accounted for</b></span><b style="color:var(--bad)">'+fmt(o.amount)+"</b>";
@@ -1361,25 +1431,26 @@ function owedCard(o){
   /* where the money came from (or went into): nothing is preselected, so it is always said */
   const H={in:["Cash at hand","Mobile money","Bank"],out:["Cash at hand","Mobile money","Bank"],bank:["Cash deposit","MoMo sweep"]}[k[3]];let how="";
   const HOW={"Cash at hand":"Cash","Mobile money":"MoMo","Bank":k[3]==="in"?"Bank / EFT":"Bank","Cash deposit":"Cash","MoMo sweep":"MoMo"};
-  if(H){c.querySelector(".pay").hidden=false;c.querySelector(".pay label").textContent=o.kind==="balance"?"Received into":o.kind==="unbanked"?"How was it banked?":"Paid from";
+  if(H){c.querySelector(".pay").hidden=false;c.querySelector(".pay label").textContent=o.kind==="balance"||o.kind==="jobbal"?"Received into":o.kind==="unbanked"?"How was it banked?":"Paid from";
     const ch=c.querySelector(".chips");ch.innerHTML=H.map(x=>'<button type="button" aria-pressed="false">'+esc(x)+'</button>').join("");
-    [...ch.children].forEach(x=>x.onclick=()=>{how=x.textContent;[...ch.children].forEach(y=>y.setAttribute("aria-pressed",y===x))})}
+    [...ch.children].forEach(x=>x.onclick=()=>{how=x.textContent;cm.textContent="";[...ch.children].forEach(y=>y.setAttribute("aria-pressed",y===x))})}
   const paid=()=>money?Math.min(num(pa.value)||o.amount,o.amount):o.amount,isPart=()=>money&&paid()<o.amount;
   const label=()=>{btn.textContent=isPart()?"✓ Record part":"✓ "+k[2];delete btn.dataset.sure;
     ph.textContent=isPart()?fmt(o.amount-paid())+" will stay on this list.":num(pa.value)>o.amount?"That is more than "+fmt(o.amount)+" – only "+fmt(o.amount)+" will be recorded.":"Only part? Type the amount now."};
   if(money){c.querySelector(".part").hidden=false;pa.value=fmt(o.amount);pa.addEventListener("input",()=>{const n=num(pa.value);pa.value=liveAmt(pa.value);label()})}
   label();
   btn.onclick=async()=>{
-    if(money&&!(num(pa.value)>0))return msg($("o-msg"),"Type the amount.",false);
-    if(H&&!how)return msg($("o-msg"),k[3]==="in"?"Say where the money was received: cash at hand, mobile money or bank.":k[3]==="bank"?"Say how it was banked.":"Say where the money came from: cash at hand, mobile money or bank.",false);
+    cm.textContent="";
+    if(money&&!(num(pa.value)>0))return msg(cm,"Type the amount.",false);
+    if(H&&!how)return msg(cm,k[3]==="in"?"Say where the money was received: cash at hand, mobile money or bank.":k[3]==="bank"?"Say how it was banked.":"Say where the money came from: cash at hand, mobile money or bank.",false);
     if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent="Tap again to confirm "+fmt(paid());return}
     btn.disabled=true;
     const amount=paid(),ref=btn.dataset.ref||(btn.dataset.ref=Date.now().toString(36)),h=HOW[how]||how;
     try{const j=await api({action:"settle",user:acct.name,token:acct.token,id:o.id,kind:o.kind,how:h,amount,ref});
       const left=j.left!=null?j.left:o.amount-amount,tail=left>0?" "+fmt(left)+" still pending.":"";
-      msg($("o-msg"),o.kind==="balance"?fmt(j.added||amount)+" recorded as money in."+tail:o.computed||o.kind==="supplier"?fmt(j.added||amount)+" recorded as money out."+tail:o.kind==="instr"?"Instructions received – the job is now under work to deliver.":left>0?"Part recorded: "+fmt(amount)+"."+tail:"Done – removed from the list.",true);
+      msg($("o-msg"),o.kind==="balance"||o.kind==="jobbal"?fmt(j.added||amount)+" recorded as money in."+tail:o.computed||o.kind==="supplier"?fmt(j.added||amount)+" recorded as money out."+tail:o.kind==="instr"?"Instructions received – the job is now under work to deliver.":left>0?"Part recorded: "+fmt(amount)+"."+tail:"Done – removed from the list.",true);
       await loadOwed(true,true);Object.keys(totalsCache).forEach(x=>totalsCache[x].t=0)}
-    catch(err){msg($("o-msg"),err.server?err.message:"No internet.",false);btn.disabled=false}
+    catch(err){msg(cm,err.server?err.message:"No internet.",false);btn.disabled=false}
   };
   return c;
 }
@@ -1588,10 +1659,10 @@ function range(){
 }
 
 /* ---- screens ---- */
-const TITLES={login:"Money entry",home:"Today",add:"Add",totals:"Reports",mine:"My entries",fixes:"Check entries",owed:"Pending",recon:"Match up"};
+const TITLES={login:"Money entry",home:"Today",add:"Add",jobs:"Jobs",totals:"Reports",mine:"My entries",fixes:"Check entries",owed:"Pending",recon:"Match up"};
 function show(v){
   const was=document.querySelector("section[id^=v-]:not([hidden])");
-  ["login","home","add","totals","mine","fixes","owed","recon"].forEach(x=>$("v-"+x).hidden=x!==v);if(v==="recon")loadRecon();if(v==="mine")loadHistory();$("title").textContent=TITLES[v]||"Money entry";
+  ["login","home","add","totals","mine","fixes","owed","recon","jobs"].forEach(x=>$("v-"+x).hidden=x!==v);if(v==="jobs"){if(!jobsSeen){jobsSeen=1;if((jobsData.jobs||[]).some(j=>(j.status==="In progress"&&lcs0(j.to)===lcs0(acct&&acct.name))||j.myTask))jobFilter="Mine"}loadJobs()}if(v==="recon")loadRecon();if(v==="mine")loadHistory();$("title").textContent=TITLES[v]||"Money entry";
   if(!was||was.id!=="v-"+v)window.scrollTo(0,0);
   if(v==="fixes"){loadReview();loadFixes()}if(v==="owed")loadOwed();if(v==="home")loadHome();
   document.querySelectorAll("nav button").forEach(b=>{if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
@@ -1631,12 +1702,12 @@ async function boot(){
     const changed=JSON.stringify(acct.perm)!==JSON.stringify(j.user);
     acct.perm=j.user;keep("me-acct",acct);
     if(changed)start();
-    setBadge("owed-badge",j.pending);if(j.prices){prices=j.prices;keep("me-prices",prices);hints()}if(j.suppliers){suppliers=j.suppliers;keep("me-sup",suppliers);hints()}
+    setBadge("owed-badge",j.pending);if(j.jobs){setBadge("jobs-badge",j.jobs.open);$("h-jobs").textContent=j.jobs.mine||"0"}loadJobs(false,true);if(j.prices){prices=j.prices;keep("me-prices",prices);hints()}if(j.suppliers){suppliers=j.suppliers;keep("me-sup",suppliers);hints()}
     if(j.commits){commits=j.commits;keep("me-commits",commits);hints()}
     if(acct.perm.totals)loadTodo(true);
     else{if(j.nudge)gotNudge(j.nudge,t0);else loadNudge()}
     planNotes();
-    if(acct.perm.totals){fixCount=j.fixes||0;setBadge("fix-badge",(j.fixes||0)+(j.review||0));if(j.alerts)gotAlerts(j.alerts)}
+    if(acct.perm.totals){fixCount=j.fixes||0;setBadge("fix-badge",(j.fixes||0)+(j.review||0)+(j.areview||0));if(j.alerts)gotAlerts(j.alerts)}
   }catch(err){if(err.server&&(err.signin||/switched off/.test(err.message))){acct=null;try{localStorage.removeItem("me-acct")}catch(e){}start();msg($("l-msg"),err.message,false)}}
 }
 /* ---- admins' To-do and Due today ---- */
@@ -1936,6 +2007,277 @@ $("h-all").onclick=$("me").onclick=$("sync").onclick=()=>show("mine");
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show("home"));
 /* iPhone home-screen app: keep the app on the phone so it opens without internet (not needed inside the Android app) */
 if("serviceWorker" in navigator&&!window.Capacitor&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+/* ---- v26 Jobs board: everyone sees every job; pick one and it is yours; stock comes off only when it is marked done ---- */
+let jobsData=load("me-jobs",{jobs:[],people:[],names:[]}),jobFilter="All",jobsSeen=0;
+const JOB_TYPES=["Print","Design","Service"];
+const jobById=id=>(jobsData.jobs||[]).find(j=>j.id===id);
+const jobLeft=j=>j.price?Math.max(0,j.price-j.paid):0;
+async function loadJobs(force,quiet){
+  if(!acct)return;renderJobs();if(!force&&!stale("jobs",20000))return;fresh.jobs=Date.now();
+  try{const j=await api({action:"jobs",user:acct.name,token:acct.token});jobsData={jobs:j.jobs||[],people:j.people||[],names:j.names||[]};keep("me-jobs",jobsData);if(!quiet)$("j-msg").textContent=""}
+  catch(err){if(!quiet)msg($("j-msg"),err.server?err.message:"No internet – showing the last list.",false)}
+  renderJobs();jobPickOpts();
+  const me=lcs0(acct.name),open=(jobsData.jobs||[]).filter(j=>j.status==="Open").length;setBadge("jobs-badge",open);
+  $("h-jobs").textContent=(jobsData.jobs||[]).filter(j=>(j.status==="In progress"&&lcs0(j.to)===me)||j.myTask).length||"0";
+}
+const lcs0=x=>String(x||"").trim().toLowerCase();
+function jobLine(j){   // one line saying where the job is
+  if(j.status==="Open")return "Open – nobody has it yet · posted "+j.posted+" by "+j.by+(j.waitDays?" · waiting "+j.waitDays+" day"+(j.waitDays===1?"":"s"):"");
+  if(j.status==="In progress")return "With "+j.to+" since "+j.picked+(j.pickedDays?" ("+j.pickedDays+" day"+(j.pickedDays===1?"":"s")+")":"");
+  if(j.status==="Done")return "Done by "+j.doneBy+" · "+j.done+(j.paidUp?" · paid":" · waiting for payment");
+  return j.status;
+}
+function renderJobs(){
+  const box=$("jobs");if(!box)return;const me=lcs0(acct&&acct.name),admin=!!(acct&&acct.perm.totals),J=jobsData.jobs||[];
+  [...$("job-filter").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===jobFilter));
+  const P=jobsData.people||[];   // who is holding what: everyone can see if someone has pending work
+  $("job-people").innerHTML=P.length?'<p class="lbl2">Who has work in progress</p><div class="card" style="padding:8px 14px"><div class="kv">'+P.map(p=>"<span>"+esc(p.name)+"</span><b"+(p.late||p.quiet?' style="color:var(--bad)"':"")+">"+[p.n?p.n+" job"+(p.n===1?"":"s"):"",p.tasks?p.tasks+" task"+(p.tasks===1?"":"s"):"",p.late?p.late+" late":"",p.quiet?p.quiet+" not updated":""].filter(Boolean).join(" · ")+"</b>").join("")+"</div></div>":"";
+  const isMine=j=>(lcs0(j.to)===me&&(j.status==="In progress"||j.status==="Done"&&!j.paidUp))||j.myTask;
+  const L=J.filter(j=>jobFilter==="Open"?j.status==="Open"||j.tasks.some(t=>!t.done&&!t.to):jobFilter==="Mine"?isMine(j):jobFilter==="Done – not paid"?j.status==="Done"&&!j.paidUp:j.status!=="Cancelled");
+  box.innerHTML=L.length?"":'<div class="card"><p class="hint" style="margin:0">'+(J.length?"Nothing here. Try All.":"No jobs yet. Tap + New job to post one.")+"</p></div>";
+  L.forEach(j=>box.appendChild(jobCard(j,me,admin)));
+}
+/* one card per job: the main facts and ONE main button; everything else is under "More" */
+function jobCard(j,me,admin){
+  const c=document.createElement("div");c.className="card job";const mine=lcs0(j.to)===me,live=j.status==="Open"||j.status==="In progress";
+  if(j.late||j.stale)c.style.borderLeft="4px solid var(--bad)";else if(j.urgent)c.style.borderLeft="4px solid var(--acc)";
+  c.innerHTML='<div class="kv"><b class="t" style="text-align:left"></b><span class="tag st"></span></div><div class="tys"></div><p class="w" style="margin:6px 0 2px"></p><div class="hint q"></div>'+
+    '<div class="hint warn" style="color:var(--bad);font-weight:600"></div><div class="hint wh" style="margin-top:6px"></div><div class="hint money"></div><div class="tasks"></div><div class="mats"></div>'+
+    '<p class="msg cm"></p><div class="acts"></div><details class="more"><summary>More</summary><div class="mats2"></div><div class="chips sm" style="margin-top:8px"></div><p class="lbl2" style="margin:10px 0 2px">History</p><div class="hint lgt"></div></details>';
+  const q=s=>c.querySelector(s),cm=q(".cm");
+  q(".t").textContent=j.no+" · "+j.client;
+  const st=q(".st");st.textContent=j.status==="Done"&&j.paidUp?"Paid":j.status;if(j.status==="Open")st.style.background="var(--acc)",st.style.color="#fff";
+  q(".tys").innerHTML=j.types.map(t=>'<span class="tag">'+esc(t)+"</span>").join("")+(j.progressive?'<span class="tag">Progressive</span>':"")+(j.urgent?'<span class="tag" style="background:var(--bad);color:#fff">Urgent</span>':"");
+  q(".w").textContent=j.what;
+  q(".q").textContent=[j.qty,j.phone?"☎ "+j.phone:"",j.deadline?"Deadline "+j.deadline:""].filter(Boolean).join(" · ");
+  q(".warn").textContent=[j.late?"Past the deadline":"",j.stale?"No update for "+j.quiet+" days – follow up":""].filter(Boolean).join(" · ");
+  q(".wh").textContent=jobLine(j);
+  q(".money").textContent=j.hidden?"Price: only Phiona or Ernest see it · "+j.paidState:j.price||j.paid?(j.price?"Price "+fmt(j.price)+" · ":"")+"paid "+fmt(j.paid)+(jobLeft(j)?" · "+fmt(jobLeft(j))+" still to pay":""):"";
+  if(j.asked){const a=document.createElement("p");a.className="hint";a.style.cssText="margin:4px 0 0;color:var(--acc)";a.textContent=j.hidden?j.asked:"New price asked: "+j.asked;q(".money").after(a)}
+  // tasks: each part with its own small button
+  const boss=admin||mine;
+  if(j.tasks.length){const T=q(".tasks");T.innerHTML='<p class="lbl2" style="margin:8px 0 2px">Tasks</p>';
+    j.tasks.forEach(t=>{const r=document.createElement("div");r.className="trow";r.innerHTML='<span></span><span class="tb"></span>';
+      r.children[0].textContent=(t.done?"✓ ":"• ")+t.name+" – "+(t.to||"nobody yet")+(t.done?" ("+t.at+")":"");if(t.done)r.children[0].style.color="var(--mute)";
+      const tb=r.children[1],tbtn=(txt,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=txt;b.onclick=()=>fn(b);tb.appendChild(b)};
+      if(live&&!t.done){if(!t.to)tbtn("Take it",b=>jobDo(j,{what:"task",i:t.i,op:"pick"},cm,b,"The task is yours."));
+        if(lcs0(t.to)===me||(boss&&t.to))tbtn("Done",b=>jobDo(j,{what:"task",i:t.i,op:"done"},cm,b,"Task done: "+t.name+"."));
+        if(lcs0(t.to)===me||boss)tbtn("Pass on",()=>jobTaskGive(j,t))}
+      T.appendChild(r)})}
+  // materials: in view for the people working on it, under More for everyone else
+  const mt=(j.status==="Done"?(j.used?'<p class="hint" style="margin:6px 0 0">Stock used: '+esc(j.used)+"</p>":""):
+    (j.mats.length?'<ul class="list" style="margin:6px 0 0">'+j.mats.map(m=>"<li><span>"+esc(m.material+(m.size?" "+m.size:""))+"</span><span class=a>"+esc(m.qty+" "+(m.unit||""))+'</span><span class=d style="'+(m.short?"color:var(--bad)":"")+'">'+(m.short?"Not enough in stock – "+(Math.round(m.have*100)/100)+" left. Buy first.":(Math.round(m.have*100)/100)+" in stock")+"</span></li>").join("")+"</ul>":j.progressive?'<p class="hint" style="margin:6px 0 0">Materials: recorded as the work goes.</p>':"")+
+    (j.usedSoFar&&j.usedSoFar.length?'<p class="hint" style="margin:6px 0 0">Used so far: '+esc(j.usedSoFar.map(m=>m.material+(m.size?" "+m.size:"")+" ×"+m.qty+" "+(m.unit||"")).join("; "))+"</p>":"")+
+    (j.toBuy?'<p class="hint" style="margin:6px 0 0;color:var(--bad)">To buy: '+esc(j.toBuy)+"</p>":""));
+  q(mine||j.myTask?".mats":".mats2").innerHTML=mt;
+  q(".lgt").innerHTML=(j.log||[]).map(esc).join("<br>");
+  // the ONE main button
+  const A=q(".acts"),main=(t,fn,cls)=>{const b=document.createElement("button");b.type="button";b.className="btn "+(cls||"");b.textContent=t;b.onclick=()=>fn(b);A.appendChild(b)};
+  if(j.status==="Open")main("Pick this job – it becomes mine",b=>jobDo(j,{what:"pick"},cm,b,"Job "+j.no+" is yours now."));
+  else if(j.status==="In progress"&&(mine||admin)){if(j.progressive)main("Progress update",()=>jobUseForm(j));main(mine?"Mark done":"Mark done for "+j.to,()=>jobDoneForm(j),j.progressive?"ghost":"")}
+  else if(j.status==="In progress"&&j.myTask)main("Progress update",()=>jobUseForm(j),"ghost");
+  else if(j.status==="Done"&&!j.paidUp)main("Record the payment",()=>{show("add");setKind("in");$("in-jobpick").value=j.id;jobPicked();$("amt").focus()},"ghost");
+  // everything else, under More
+  const sm=q(".sm"),small=(t,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>fn(b);sm.appendChild(b)};
+  if(j.status==="In progress"&&(mine||admin)&&!j.progressive)small("Progress update",()=>jobUseForm(j));
+  if((j.status==="In progress"&&(mine||admin))||(j.status==="Open"&&admin))small("Order changed",()=>jobReviseForm(j));
+  if(live&&(boss||(j.status==="Open"&&lcs0(j.by)===me)))small("Split into tasks",()=>jobTasksForm(j));
+  if(j.status==="In progress"&&mine&&!admin)small("Hand over",()=>jobHandForm(j));
+  if(admin&&j.status!=="Done")small(j.to?"Hand over / give to someone else":"Give to…",()=>jobAssignForm(j));
+  if(j.status==="In progress"&&(mine||admin))small("Give back to the board",()=>jobAsk(j,"drop","Give job "+j.no+" back to the board","Why? (the others will see it)","Give back"));
+  if(j.status!=="Done"&&(admin||(j.status==="Open"&&lcs0(j.by)===me)))small("Change details",()=>jobForm(j));
+  if(admin&&j.status==="Done")small("Change price",()=>jobPriceForm(j));
+  if(admin&&j.status!=="Done")small("Cancel job",()=>jobCancelForm(j));
+  if(!sm.children.length)sm.remove();
+  return c;
+}
+async function jobDo(j,body,cm,btn,ok){
+  if(btn)btn.disabled=true;
+  try{await api(Object.assign({action:"job",user:acct.name,token:acct.token,id:j.id},body));closeSheet();msg($("j-msg"),ok,true);await loadJobs(true,true);return true}
+  catch(err){msg(cm||$("j-msg"),err.server?err.message:"No internet – try again.",false);if(btn)btn.disabled=false;return false}
+}
+function jobAsk(j,what,title,q,go){
+  sheet('<h2 style="margin-top:0">'+esc(title)+'</h2><p class="hint" style="margin-top:0">'+esc(j.client+" · "+j.what)+'</p><label for="ja-note">'+esc(q)+'</label><input id="ja-note" autocomplete="off"><p class="msg" id="ja-msg"></p><button class="btn" id="ja-go">'+esc(go)+'</button><button class="btn ghost" data-close>Back</button>');
+  $("ja-go").onclick=()=>{if(!val("ja-note"))return msg($("ja-msg"),"Write the reason.",false);jobDo(j,{what,note:val("ja-note")},$("ja-msg"),$("ja-go"),what==="drop"?"Job "+j.no+" is back on the board.":"Job "+j.no+" cancelled.")};
+}
+const nameOpts=(skip)=>(jobsData.names||[]).filter(n=>!skip.map(lcs0).includes(lcs0(n))).map(n=>'<option>'+esc(n)+"</option>").join("");
+function jobAssignForm(j){   // admins: give an open job to someone, or move a job in progress
+  sheet('<h2 style="margin-top:0">Give job '+esc(j.no)+'</h2><p class="hint" style="margin-top:0">'+esc(j.client+" · "+j.what)+(j.to?" · now with "+esc(j.to):"")+'</p><label for="jg-to">Who does it now?</label><select id="jg-to"><option value="">Choose…</option>'+nameOpts([j.to])+'</select><label for="jg-note">Where the work stands (optional)</label><input id="jg-note" autocomplete="off"><p class="msg" id="jg-msg"></p><button class="btn" id="jg-go">Give the job</button><button class="btn ghost" data-close>Back</button>');
+  $("jg-go").onclick=()=>{if(!$("jg-to").value)return msg($("jg-msg"),"Choose who does it.",false);jobDo(j,{what:"assign",to:$("jg-to").value,note:val("jg-note")},$("jg-msg"),$("jg-go"),"Job "+j.no+" given to "+$("jg-to").value+".")};
+}
+function jobHandForm(j){   // staff: pass my job on (away, cannot finish, someone better placed)
+  sheet('<h2 style="margin-top:0">Hand over job '+esc(j.no)+'</h2><p class="hint" style="margin-top:0">'+esc(j.client+" · "+j.what)+'</p><label for="jh-to">Who takes it over?</label><select id="jh-to"><option value="">Choose…</option>'+nameOpts([acct.name])+'</select>'+
+    '<label for="jh-note">Why, and where the work stands</label><input id="jh-note" autocomplete="off" placeholder="e.g. I am off tomorrow – design done, printing left"><p class="msg" id="jh-msg"></p><button class="btn" id="jh-go">Hand it over</button><button class="btn ghost" data-close>Back</button>');
+  $("jh-go").onclick=()=>{if(!$("jh-to").value)return msg($("jh-msg"),"Choose who takes it over.",false);if(!val("jh-note"))return msg($("jh-msg"),"Write why, and where the work stands.",false);
+    jobDo(j,{what:"handover",to:$("jh-to").value,note:val("jh-note")},$("jh-msg"),$("jh-go"),"Job "+j.no+" handed over to "+$("jh-to").value+".")};
+}
+function jobTasksForm(j){   // split the job into parts, each with its own person (or open for anyone)
+  sheet('<h2 style="margin-top:0">Split job '+esc(j.no)+' into tasks</h2><p class="hint" style="margin-top:0">'+esc(j.client+" · "+j.what)+'. Each task is done and ticked on its own. The job can be marked done when every task is done.</p>'+
+    (j.tasks.length?'<p class="lbl2">Tasks already there</p><p class="hint" style="margin:0">'+j.tasks.map(t=>esc((t.done?"✓ ":"• ")+t.name+" – "+(t.to||"open"))).join("<br>")+"</p>":"")+
+    '<div id="jt-rows"></div><button type="button" class="btn add" id="jt-add">+ Another task</button><p class="msg" id="jt-msg"></p><button class="btn" id="jt-go">Add the tasks</button><button class="btn ghost" data-close>Back</button>');
+  const row=()=>{const d=document.createElement("div");d.className="row";d.innerHTML='<div><label>Task</label><input class="tn" autocomplete="off" placeholder="e.g. Design, Printing, Binding"></div><div><label>Who</label><select class="tw"><option value="">Open – anyone</option>'+nameOpts([])+"</select></div>";$("jt-rows").appendChild(d)};
+  row();row();$("jt-add").onclick=row;
+  $("jt-go").onclick=()=>{const T=[...$("jt-rows").children].map(d=>({name:d.querySelector(".tn").value.trim(),to:d.querySelector(".tw").value})).filter(t=>t.name);
+    if(!T.length)return msg($("jt-msg"),"Write at least one task.",false);jobDo(j,{what:"tasks",tasks:T},$("jt-msg"),$("jt-go"),"Job "+j.no+": "+T.length+" task"+(T.length===1?"":"s")+" added.")};
+}
+function jobTaskGive(j,t){
+  sheet('<h2 style="margin-top:0">Pass on: '+esc(t.name)+'</h2><p class="hint" style="margin-top:0">Job '+esc(j.no+" · "+j.client)+(t.to?" · now with "+esc(t.to):"")+'</p><label for="jk-to">Who does it?</label><select id="jk-to"><option value="">Choose…</option>'+nameOpts([t.to])+'</select><label for="jk-note">Note (optional)</label><input id="jk-note" autocomplete="off">'+
+    ((acct.perm.totals||lcs0(j.to)===lcs0(acct.name))?'<button type="button" class="btn ghost" id="jk-rm" style="margin-top:12px">Remove this task</button>':"")+'<p class="msg" id="jk-msg"></p><button class="btn" id="jk-go">Pass it on</button><button class="btn ghost" data-close>Back</button>');
+  $("jk-go").onclick=()=>{if(!$("jk-to").value)return msg($("jk-msg"),"Choose who does it.",false);jobDo(j,{what:"task",i:t.i,op:"give",to:$("jk-to").value,note:val("jk-note")},$("jk-msg"),$("jk-go"),"Task passed to "+$("jk-to").value+".")};
+  if($("jk-rm"))$("jk-rm").onclick=()=>jobDo(j,{what:"task",i:t.i,op:"remove"},$("jk-msg"),$("jk-rm"),"Task removed.");
+}
+/* progress update: what was done so far, and materials used so far (they come off stock now) */
+function jobUseForm(j){
+  sheet('<h2 style="margin-top:0">Progress – job '+esc(j.no)+'</h2><p class="hint" style="margin-top:0">'+esc(j.client+" · "+j.what)+'</p>'+
+    (j.usedSoFar&&j.usedSoFar.length?'<p class="hint">Used so far: '+esc(j.usedSoFar.map(m=>m.material+(m.size?" "+m.size:"")+" ×"+m.qty+" "+(m.unit||"")).join("; "))+"</p>":"")+
+    '<label for="ju-note">What was done so far?</label><input id="ju-note" autocomplete="off" placeholder="e.g. first 2 rooms branded, 1 left">'+
+    '<label>Materials used since the last update (if any) – they come off stock now</label><div id="ju-mats"></div><button type="button" class="btn add" id="ju-madd">+ Add material</button>'+
+    '<p class="msg" id="ju-msg"></p><button class="btn" id="ju-go">Save the update</button><button class="btn ghost" data-close>Back</button>');
+  jobMatRow($("ju-mats"));$("ju-madd").onclick=()=>jobMatRow($("ju-mats"));
+  $("ju-go").onclick=()=>{const m=jobMatsRead($("ju-mats"));if(!val("ju-note"))return msg($("ju-msg"),"Write what was done so far.",false);if(m.error)return msg($("ju-msg"),m.error,false);
+    jobDo(j,{what:"use",note:val("ju-note"),used:m.list},$("ju-msg"),$("ju-go"),"Update saved."+(m.list.length?" Materials taken off stock.":"")).then(ok=>{if(ok){fresh.stock=0;loadStock(true,true)}})};
+}
+/* material rows: picked from the stock list, so names, sizes and units always match the stock */
+function jobMatRow(box,m){
+  const d=document.createElement("div");d.className="use";
+  d.innerHTML='<div><label>Material from stock</label><select class="u-item" aria-label="Material from stock"></select></div><div><label>Quantity</label><input class="u-qty" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Quantity"></div><button type="button" class="i-del" aria-label="Remove this material">✕</button>';
+  box.appendChild(d);const s=d.querySelector(".u-item");pickOpts(s);
+  if(m){const k=sKey(m);if(![...s.options].some(o=>o.value===k)){const o=document.createElement("option");o.value=k;o.textContent=m.material+(m.size?" "+m.size:"")+" — none in stock";s.appendChild(o)}s.value=k;d.querySelector(".u-qty").value=m.qty}
+  d.querySelector(".i-del").onclick=()=>d.remove();
+}
+function jobMatsRead(box){
+  const out=[];let bad="";
+  [...box.children].forEach(d=>{const k=d.querySelector(".u-item").value,q=parseFloat(String(d.querySelector(".u-qty").value).replace(/[^\d.]/g,""))||0;if(!k&&!q)return;
+    if(!k){bad="Choose the material for each quantity.";return}if(!(q>0)){bad="Type the quantity for each material.";return}
+    const [material,size,unit]=k.split("|");out.push({material,size,unit,qty:q})});
+  return bad?{error:bad}:{list:out};
+}
+function jobForm(j){   // new job (j empty) or change a job. The few things every job needs are on top; the rest folds away
+  const admin=!!acct.perm.totals,edit=!!j,N=jobsData.names||[];
+  sheet('<h2 style="margin-top:0">'+(edit?"Change job "+esc(j.no):"New job")+'</h2>'+(edit?"":'<p class="hint" style="margin-top:0">Everyone sees it on the Jobs board. Materials come off stock only when they are used.</p>')+
+    '<label for="jf-client">Client</label><input id="jf-client" autocomplete="off">'+
+    '<label>What kind of job? (tap all that apply)</label><div class="chips" id="jf-types">'+JOB_TYPES.map(t=>'<button type="button" aria-pressed="false">'+t+"</button>").join("")+'</div>'+
+    '<label for="jf-what">What has to be done?</label><input id="jf-what" autocomplete="off" placeholder="e.g. 200 A5 flyers, full colour, both sides">'+
+    '<label>Materials from stock</label><div id="jf-mats"></div><button type="button" class="btn add" id="jf-madd">+ Add material</button>'+
+    (edit?"":'<label class="linkrow" style="margin-top:10px"><input type="checkbox" id="jf-prog"><span>Progressive – the materials are not known yet. Record them as the work goes.</span></label>'+
+      '<label class="linkrow"><input type="checkbox" id="jf-brings"><span>Client brings the materials</span></label>')+
+    '<label for="jf-price">Agreed price (UGX)</label><input id="jf-price" class="amt" inputmode="numeric" autocomplete="off">'+
+    (edit?"":admin?'<label for="jf-to">Who does it?</label><select id="jf-to"><option value="">Leave it open – anyone can pick it</option><option value="me">Me</option>'+N.filter(n=>lcs0(n)!==lcs0(acct.name)).map(n=>'<option>'+esc(n)+"</option>").join("")+"</select>"
+      :'<label>Who does it?</label><div class="chips" id="jf-who"><button type="button" aria-pressed="true" data-v="">Leave it open</button><button type="button" aria-pressed="false" data-v="me">I will do it</button></div>')+
+    '<details id="jf-more" style="margin-top:12px"><summary>More details (phone, quantity, deadline, to buy)</summary>'+
+    '<label for="jf-phone">Client phone</label><input id="jf-phone" inputmode="tel" autocomplete="off"><label for="jf-qty">Quantity / size</label><input id="jf-qty" autocomplete="off" placeholder="e.g. 200 copies, A5">'+
+    '<label for="jf-dl">Deadline</label><input id="jf-dl" type="date"><label for="jf-buy">Materials to buy (not in stock yet)</label><input id="jf-buy" autocomplete="off" placeholder="e.g. 2 packets sticker paper">'+
+    (admin?'<label class="linkrow" style="margin-top:10px"><input type="checkbox" id="jf-urgent"><span>Urgent – shows first on everyone\'s board</span></label>':"")+'</details>'+
+    (edit&&admin?'<label for="jf-note">Why? (needed if the price changes after payment or once work started)</label><input id="jf-note" autocomplete="off">':"")+
+    '<p class="msg" id="jf-msg"></p><button class="btn" id="jf-go">'+(edit?"Save changes":"Post the job")+'</button><button class="btn ghost" data-close>Back</button>');
+  const T=$("jf-types");[...T.children].forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"));
+  if($("jf-who"))[...$("jf-who").children].forEach(b=>b.onclick=()=>[...$("jf-who").children].forEach(x=>x.setAttribute("aria-pressed",x===b)));
+  $("jf-price").addEventListener("input",()=>{$("jf-price").value=liveAmt($("jf-price").value)});$("jf-dl").min=today();
+  $("jf-madd").onclick=()=>jobMatRow($("jf-mats"));
+  if(edit){$("jf-client").value=j.client;$("jf-phone").value=j.phone;$("jf-what").value=j.what;$("jf-qty").value=j.qty;$("jf-buy").value=j.toBuy;$("jf-price").value=j.price?fmt(j.price):"";$("jf-dl").value=j.deadline;
+    [...T.children].forEach(b=>b.setAttribute("aria-pressed",j.types.includes(b.textContent)));j.mats.forEach(m=>jobMatRow($("jf-mats"),m));if($("jf-urgent"))$("jf-urgent").checked=j.urgent;
+    if(j.phone||j.qty||j.deadline||j.toBuy||j.urgent)$("jf-more").open=true;
+    if(!admin&&(j.paid||j.hidden)){$("jf-price").disabled=true;$("jf-price").value=j.hidden?"":fmt(j.price);$("jf-price").insertAdjacentHTML("afterend",'<p class="hint" style="margin:4px 0 0">'+(j.hidden?"Only Phiona or Ernest set this price.":"Locked – the client has paid. Ask Phiona or Ernest.")+"</p>")}}
+  if(!$("jf-mats").children.length)jobMatRow($("jf-mats"));
+  if(!fresh.stock)loadStock(true,true).then(()=>document.querySelectorAll("#jf-mats .u-item").forEach(pickOpts));
+  $("jf-go").onclick=async()=>{
+    const M=$("jf-msg"),types=[...T.children].filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.textContent),mats=jobMatsRead($("jf-mats")),prog=$("jf-prog")&&$("jf-prog").checked;
+    if(!val("jf-client"))return msg(M,"Write the client's name.",false);
+    if(!types.length)return msg(M,"Tap what kind of job it is: Print, Design or Service.",false);
+    if(!val("jf-what"))return msg(M,"Write what has to be done.",false);
+    if(mats.error)return msg(M,mats.error,false);
+    if(!edit&&types.includes("Print")&&!mats.list.length&&!val("jf-buy")&&!$("jf-brings").checked&&!prog)return msg(M,'A print job needs its materials: choose them from stock, tick "Progressive" if they are not known yet, or tick "Client brings the materials".',false);
+    const b=$("jf-go");b.disabled=true;
+    const f={client:val("jf-client"),phone:val("jf-phone"),types,what:val("jf-what"),qty:val("jf-qty"),mats:mats.list,toBuy:val("jf-buy"),price:num($("jf-price").value)||"",deadline:$("jf-dl").value,urgent:$("jf-urgent")?$("jf-urgent").checked:false};
+    try{
+      if(edit){if($("jf-price").disabled)delete f.price;await api({action:"job",user:acct.name,token:acct.token,id:j.id,what:"edit",fields:f,note:$("jf-note")?val("jf-note"):""});closeSheet();msg($("j-msg"),"Job "+j.no+" changed.",true)}
+      else{const who=$("jf-to")?$("jf-to").value:([...$("jf-who").children].find(x=>x.getAttribute("aria-pressed")==="true")||{}).dataset.v||"";
+        const r=await api(Object.assign({action:"jobpost",user:acct.name,token:acct.token,assign:who,clientBrings:$("jf-brings").checked,progressive:prog,ref:b.dataset.ref||(b.dataset.ref=Date.now().toString(36)+Math.random().toString(36).slice(2,5))},f));
+        closeSheet();jobFilter="All";msg($("j-msg"),(r.hidden?"Above 300,000: only Phiona and Ernest will see the price. ":"")+"Job "+r.no+" posted"+(who==="me"?" – it is yours.":who?" and given to "+who+".":" – it is on the board for anyone to pick."),true)}
+      await loadJobs(true,true);
+    }catch(err){msg(M,err.server?err.message:"No internet – try again.",false);b.disabled=false}
+  };
+}
+function jobDoneForm(j){
+  // what is left of the plan (the plan minus what was already used as the work went)
+  const used={};(j.usedSoFar||[]).forEach(m=>{used[sKey(m)]=(used[sKey(m)]||0)+m.qty});
+  const left=j.mats.map(m=>({material:m.material,size:m.size,unit:m.unit,qty:Math.round(Math.max(0,m.qty-(used[sKey(m)]||0))*1000)/1000})).filter(m=>m.qty>0);
+  const open=j.tasks.filter(t=>!t.done);
+  sheet('<h2 style="margin-top:0">Job '+esc(j.no)+' done</h2><p class="hint" style="margin-top:0">'+esc(j.client+" · "+j.what)+'</p>'+
+    (open.length?'<p class="msg bad">Not done yet: '+esc(open.map(t=>t.name+(t.to?" ("+t.to+")":"")).join(", "))+". Tick those tasks first.</p>":"")+
+    (j.usedSoFar&&j.usedSoFar.length?'<p class="hint">Already used (off stock): '+esc(j.usedSoFar.map(m=>m.material+(m.size?" "+m.size:"")+" ×"+m.qty+" "+(m.unit||"")).join("; "))+"</p>":"")+
+    '<label>'+(j.usedSoFar&&j.usedSoFar.length||j.progressive?"Anything else used now":"Materials really used")+'</label><p class="hint" style="margin:0">These come off the stock list now. Change them if you used more or less.</p><div id="jd-mats"></div><button type="button" class="btn add" id="jd-madd">+ Add material</button>'+
+    '<label for="jd-note">Note (needed if the materials are different from the plan)</label><input id="jd-note" autocomplete="off" placeholder="e.g. 5 sheets spoiled in the printer">'+
+    '<p class="msg" id="jd-msg"></p><button class="btn" id="jd-go">Mark done</button><button class="btn ghost" data-close>Back</button>');
+  left.forEach(m=>jobMatRow($("jd-mats"),m));if(!left.length)jobMatRow($("jd-mats"));$("jd-madd").onclick=()=>jobMatRow($("jd-mats"));
+  $("jd-go").onclick=()=>{const m=jobMatsRead($("jd-mats"));if(m.error)return msg($("jd-msg"),m.error,false);
+    jobDo(j,{what:"done",used:m.list,note:val("jd-note")},$("jd-msg"),$("jd-go"),"Job "+j.no+" done."+(m.list.length?" Materials taken off stock.":"")+(jobLeft(j)||!j.paid?" Record the client's payment when they pay (Add → Money in, choose this job).":"")).then(ok=>{if(ok){fresh.stock=0;loadStock(true,true)}})};
+}
+/* the order changed midway: more materials, a different quantity or kind, the client changed their mind.
+   Staff change the work and materials; a new price is only asked – Phiona or Ernest decide it */
+function jobReviseForm(j){
+  const admin=!!acct.perm.totals;
+  sheet('<h2 style="margin-top:0">Order changed – job '+esc(j.no)+'</h2><p class="hint" style="margin-top:0">'+esc(j.client)+'. Change what the client now wants. Everyone sees the change in the job\'s history.</p>'+
+    '<label for="jr-note">What changed?</label><input id="jr-note" autocomplete="off" placeholder="e.g. client wants 100 more flyers, on art paper">'+
+    '<label>What kind of job?</label><div class="chips" id="jr-types">'+JOB_TYPES.map(t=>'<button type="button" aria-pressed="'+j.types.includes(t)+'">'+t+"</button>").join("")+'</div>'+
+    '<label for="jr-what">What has to be done now?</label><input id="jr-what" autocomplete="off"><label for="jr-qty">Quantity / size</label><input id="jr-qty" autocomplete="off">'+
+    '<label>Materials from stock (all of them, not only the extra)</label><div id="jr-mats"></div><button type="button" class="btn add" id="jr-madd">+ Add material</button>'+
+    '<label for="jr-buy">Materials to buy (not in stock yet)</label><input id="jr-buy" autocomplete="off">'+
+    '<label for="jr-price">'+(admin?"New agreed price (UGX) – leave empty if it stays":"New price agreed with the client? (UGX) – Phiona or Ernest confirm it")+'</label><input id="jr-price" class="amt" inputmode="numeric" autocomplete="off">'+
+    '<p class="msg" id="jr-msg"></p><button class="btn" id="jr-go">Save the change</button><button class="btn ghost" data-close>Back</button>');
+  $("jr-what").value=j.what;$("jr-qty").value=j.qty;$("jr-buy").value=j.toBuy;j.mats.forEach(m=>jobMatRow($("jr-mats"),m));$("jr-madd").onclick=()=>jobMatRow($("jr-mats"));
+  [...$("jr-types").children].forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"));
+  $("jr-price").addEventListener("input",()=>{$("jr-price").value=liveAmt($("jr-price").value)});
+  $("jr-go").onclick=async()=>{const M=$("jr-msg"),m=jobMatsRead($("jr-mats")),types=[...$("jr-types").children].filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.textContent);
+    if(!val("jr-note"))return msg(M,"Write what changed.",false);if(m.error)return msg(M,m.error,false);if(!types.length)return msg(M,"Tap what kind of job it is.",false);
+    const b=$("jr-go");b.disabled=true;
+    try{const r=await api({action:"job",user:acct.name,token:acct.token,id:j.id,what:"revise",note:val("jr-note"),fields:{what:val("jr-what"),qty:val("jr-qty"),toBuy:val("jr-buy"),types,mats:m.list,askPrice:num($("jr-price").value)||""}});
+      closeSheet();msg($("j-msg"),"Job "+j.no+" changed."+(r.asked?" The new price goes to Phiona and Ernest to confirm.":""),true);await loadJobs(true,true)}
+    catch(err){msg(M,err.server?err.message:"No internet – try again.",false);b.disabled=false}};
+}
+function jobPriceForm(j){   // admins: fix the agreed price after the job is done
+  sheet('<h2 style="margin-top:0">Change the price – job '+esc(j.no)+'</h2><p class="hint" style="margin-top:0">'+esc(j.client+" · now "+fmt(j.price)+" · paid "+fmt(j.paid))+'</p>'+
+    '<label for="jp-price">Agreed price (UGX)</label><input id="jp-price" class="amt" inputmode="numeric" autocomplete="off"><label for="jp-note">Why?</label><input id="jp-note" autocomplete="off">'+
+    '<p class="msg" id="jp-msg"></p><button class="btn" id="jp-go">Save the price</button><button class="btn ghost" data-close>Back</button>');
+  $("jp-price").value=j.price?fmt(j.price):"";$("jp-price").addEventListener("input",()=>{$("jp-price").value=liveAmt($("jp-price").value)});
+  $("jp-go").onclick=()=>{if(!num($("jp-price").value))return msg($("jp-msg"),"Type the price.",false);if(!val("jp-note"))return msg($("jp-msg"),"Write why the price changes.",false);
+    jobDo(j,{what:"edit",fields:{price:num($("jp-price").value)},note:val("jp-note")},$("jp-msg"),$("jp-go"),"Job "+j.no+": price changed.")};
+}
+function jobCancelForm(j){   // the client changed their mind: keep or give back what was paid; materials already used come off stock
+  sheet('<h2 style="margin-top:0">Cancel job '+esc(j.no)+'</h2><p class="hint" style="margin-top:0">'+esc(j.client+" · "+j.what)+'</p>'+
+    '<label for="jc-note">Why is it cancelled?</label><input id="jc-note" autocomplete="off" placeholder="e.g. client changed their mind">'+
+    (j.paid?'<p class="hint" style="margin:10px 0 0">The client paid <b>'+fmt(j.paid)+'</b>.</p><label for="jc-back">How much is given back? (0 if we keep it)</label><input id="jc-back" class="amt" inputmode="numeric" autocomplete="off" placeholder="0">':"")+
+    '<label>Materials already used (if any) – they come off stock</label><div id="jc-mats"></div><button type="button" class="btn add" id="jc-madd">+ Add material</button>'+
+    '<p class="msg" id="jc-msg"></p><button class="btn" id="jc-go">Cancel the job</button><button class="btn ghost" data-close>Back</button>');
+  $("jc-madd").onclick=()=>jobMatRow($("jc-mats"));if($("jc-back"))$("jc-back").addEventListener("input",()=>{$("jc-back").value=liveAmt($("jc-back").value)});
+  $("jc-go").onclick=()=>{const M=$("jc-msg"),m=jobMatsRead($("jc-mats"));if(!val("jc-note"))return msg(M,"Write why the job is cancelled.",false);if(m.error)return msg(M,m.error,false);
+    if($("jc-back")&&$("jc-back").value.trim()==="")return msg(M,"Type how much is given back – 0 if we keep it.",false);
+    const back=$("jc-back")?num($("jc-back").value):0;if(back>j.paid)return msg(M,"Only "+fmt(j.paid)+" was paid.",false);
+    jobDo(j,{what:"cancel",note:val("jc-note"),refund:$("jc-back")?back:undefined,used:m.list},M,$("jc-go"),"Job "+j.no+" cancelled."+(j.paid?back?" "+fmt(back)+" given back – the money in is reduced.":" The "+fmt(j.paid)+" paid is kept.":"")+(m.list.length?" Materials taken off stock.":"")).then(ok=>{if(ok){fresh.stock=0;fresh.owed=0}})};
+}
+/* Money in: which job is this money for? Filling it in takes the client, job no. and stock from the job */
+function jobPickOpts(){
+  const s=$("in-jobpick");if(!s)return;const cur=s.value,L=(jobsData.jobs||[]).filter(j=>j.status!=="Cancelled"&&!j.paidUp);
+  s.innerHTML='<option value="">Not a job on the board</option>'+L.map(j=>'<option value="'+esc(j.id)+'">'+esc(j.no+" · "+j.client+" · "+j.types.join(" + ")+" · "+(j.status==="Done"?"done":j.status==="Open"?"not picked":"with "+j.to)+(jobLeft(j)?" · "+fmt(jobLeft(j))+" to pay":""))+"</option>").join("");
+  if(L.some(j=>j.id===cur))s.value=cur;$("in-jobbox").hidden=!L.length&&!s.value;
+}
+function jobPicked(){
+  const j=jobById($("in-jobpick").value),h=$("in-jobhint");
+  if(!j){h.textContent="";$("in-job").readOnly=false;hints();return}
+  $("in-client").value=j.client;$("in-job").value=j.no;$("in-job").readOnly=true;
+  if(!val("in-desc"))$("in-desc").value="Job "+j.no+" – "+j.what;
+  if(!j.hidden&&jobLeft(j)&&!num($("amt").value)){$("amt").value=fmt(jobLeft(j))}
+  h.textContent=j.status==="Done"?"Job done. The stock it used is linked to this money – nothing comes off the shelf again.":"The job is not done yet. This counts as money in now; the stock comes off when the job is marked done.";
+  hints();
+}
+$("in-jobpick").onchange=jobPicked;
+$("job-new").onclick=()=>jobForm(null);
+$("job-refresh").onclick=()=>loadJobs(true);
+[...$("job-filter").children].forEach(b=>b.onclick=()=>{jobFilter=b.textContent;renderJobs()});
+$("h-jobs-row").onclick=()=>{jobFilter=(jobsData.jobs||[]).some(j=>(j.status==="In progress"&&lcs0(j.to)===lcs0(acct.name))||j.myTask)?"Mine":"All";show("jobs")};
+GO.jobs="jobs";
+jobPickOpts();
 
 setBadge("owed-badge",owedList.length);
 hints();start();boot();sync();
